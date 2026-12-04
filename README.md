@@ -14,7 +14,7 @@ Supply 1.7 brings eight published gold agent identities and the o-MATIC connecto
 |---|---|
 | [o-MATIC Gold Agents](omatic-gold-agents/README.md) | Brandy, Carver, Data, Fred, Jake, Monet, Probot, and Scout. |
 | [o-MATIC Server](o-matic-server/SETUP.md) | Remote MCP for governed startup, retrieval, and delegation. Supports cloud and reachable on-premises deployments. |
-| [o-MATIC Governance](omatic-governance/README.md) | Optional Codex preview of a preflight hook for the existing Server connection. |
+| [o-MATIC Server for Codex](omatic-governance/README.md) | Governance, memory checkpoints and A2A handoff context with the existing Server pairing. |
 | [WordPress](wordpress/README.md) | WordPress and Elementor MCP connectors for content, layout, media, and sandboxed export and import. |
 | [Microsoft 365](microsoft-365/README.md) | Team Assistant MCP for Planner, Teams, SharePoint Lists, and OneNote. Uses Microsoft Graph with per-user OAuth and OS-keychain token storage. |
 | [Microsoft 365 Copilot MCP package](omatic-server/README.md) | A separate connector archive for the Microsoft 365 admin center tool registry. |

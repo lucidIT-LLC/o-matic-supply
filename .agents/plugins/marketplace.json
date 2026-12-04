@@ -52,9 +52,9 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity",
-      "description": "Codex preview of a client-side preflight for the existing o-MATIC Server connection.",
+      "description": "Governance, factory memory, and A2A handoffs through the existing o-MATIC Server pairing.",
       "interface": {
-        "displayName": "o-MATIC Governance"
+        "displayName": "o-MATIC Server for Codex"
       }
     }
   ]
