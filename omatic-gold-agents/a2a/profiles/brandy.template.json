@@ -1,0 +1,28 @@
+{
+  "schema": "omatic.workstation-profile/1",
+  "agent_name": "brandy",
+  "gold": {
+    "agent_name": "brandy",
+    "version": 4,
+    "identity_signature": "4fe5da000b390cc83c66b07ee39bc23e",
+    "source_sha256": "7431a1c2c232aa379a531ad92dfff3ba178ef96d7fa51c28cba87a5d3fd97f1a"
+  },
+  "profile_role": "worker",
+  "profile_state": "opt_in",
+  "runtime_host": "codex-workspace",
+  "runtime_agent_id": "brandy",
+  "model_policy": "host_managed",
+  "delivery": "host_native",
+  "mcp_alias": "${EXISTING_MCP_ALIAS}",
+  "factory_connection": "${EXACT_GRANTED_CONNECTION}",
+  "workspace": "${WORKSPACE_ROOT}",
+  "required_tools": [
+    "startup",
+    "kernel_delegation_get",
+    "kernel_return"
+  ],
+  "require_same_kernel": true,
+  "return_change_id": null,
+  "activation": "Resolve target-factory gold and one-sheet IDs; admit under its live agreement; verify a real return before enabling.",
+  "http_endpoint": null
+}

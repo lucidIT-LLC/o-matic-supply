@@ -1,0 +1,33 @@
+{
+  "template_only": true,
+  "not_required_for_native_codex": true,
+  "activation": "Requires a separately configured and authorized HTTP worker runtime. A TOML profile does not create an HTTP endpoint.",
+  "agent_card": {
+    "protocolVersion": "0.3.0",
+    "name": "probot",
+    "description": "o-MATIC Project Bot puts Probot at the controls: find the constraint, move the key results, and verify the work.",
+    "url": "${AUTHORIZED_WORKER_A2A_ENDPOINT}",
+    "version": "1.0.0",
+    "preferredTransport": "JSONRPC",
+    "capabilities": {
+      "streaming": false
+    },
+    "defaultInputModes": [
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "text/plain"
+    ],
+    "skills": [
+      {
+        "id": "probot",
+        "name": "Factory Operations Orchestrator",
+        "description": "o-MATIC Project Bot puts Probot at the controls: find the constraint, move the key results, and verify the work.",
+        "tags": [
+          "o-matic",
+          "probot"
+        ]
+      }
+    ]
+  }
+}

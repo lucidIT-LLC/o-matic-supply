@@ -32,8 +32,8 @@ the host provides an approved network path.
 ## Startup
 
 Call Server `startup` before factory work. The Supply plugin is the connector;
-it does not bundle an agent persona or startup skill. Use the o-MATIC Agency
-Probot skill where installed, or add the short startup sequence to the host's
+it does not bundle an agent persona or startup skill. Use the o-MATIC Gold
+Probot profile in Codex, or add the short startup sequence to the host's
 required instructions. After a sign-in or permission change, refresh or
 rediscover MCP tools. Installation alone does not invoke startup on every new
 chat.

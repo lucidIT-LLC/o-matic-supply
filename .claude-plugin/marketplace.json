@@ -6,8 +6,8 @@
     "email": "lucideye@icloud.com"
   },
   "metadata": {
-    "description": "o-MATIC Supply — connectors and optional factory agents.",
-    "version": "1.6.0"
+    "description": "o-MATIC Supply — connectors and the complete gold agent roster.",
+    "version": "1.7.0"
   },
   "plugins": [
     {
@@ -99,14 +99,14 @@
       }
     },
     {
-      "name": "omatic-core-crew",
-      "displayName": "o-MATIC Core Crew",
-      "source": "./omatic-core-crew",
-      "version": "1.3.0",
-      "description": "Probot, Fred, and Data for an existing o-MATIC Server connection.",
+      "name": "omatic-gold-agents",
+      "source": "./omatic-gold-agents",
       "category": "Productivity",
+      "description": "All 15 published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
+      "version": "1.0.0",
+      "displayName": "o-MATIC Gold Agents",
       "metadata": {
-        "compatibilityTier": "Skills and agent definitions; live factory work requires an authorized Server connection",
+        "compatibilityTier": "Native Codex workstation profiles installed through the bundled installer; complete gold source for other hosts. Other native-host bindings require their own verification.",
         "shipsMcpServer": false
       }
     }

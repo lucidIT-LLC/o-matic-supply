@@ -8,81 +8,50 @@
 
 # o-MATIC Supply
 
-Install the connectors and factory agents you need from one marketplace.
+Supply 1.7 brings all 15 published gold agent identities and the o-MATIC connectors into one public marketplace. The agent pack includes the full character, lane, and voice contracts and native Codex profiles. Each deployment uses the host's existing permissions and the factory's live Server grants.
 
-| Plugin / package | What you get |
+| Package | What it contains |
 |---|---|
-| `wordpress@o-matic-supply` | The **WordPress** and **Elementor** MCP connectors — site and content operations, Elementor page building, template and theme work, media handling, and a sandboxed export/import path. |
-| `microsoft-365@o-matic-supply` | The **Team Assistant** MCP connector — governed read/write access to Microsoft Planner (including Goals), Teams channels, SharePoint Lists, and OneNote over Microsoft Graph, with per-user OAuth device-code sign-in and OS-keychain token storage. |
-| `o-matic-server@o-matic-supply` | The **o-MATIC Server** remote MCP connector — OAuth/SSO access to the Server's governed tools, with a cloud default and on-prem endpoint setup. |
-| `omatic-core-crew@o-matic-supply` | Probot, Fred, and Data. Uses your existing Server connection for startup and delegation. |
-| `omatic-server/` (Copilot zip) | The **o-MATIC Server** Microsoft 365 Copilot **MCP connector** (not an agent, not Probot). Built zip uploads via M365 admin center **Agents → Tools → Registry → Upload**. See `omatic-server/README.md`. |
+| [o-MATIC Gold Agents](omatic-gold-agents/README.md) | Andy, Brandy, Carver, Data, Fred, Jake, Jay, Jerry, Jo, Monet, Netbot, Probot, Scout, Smith, and Walter. |
+| [o-MATIC Server](o-matic-server/SETUP.md) | Remote MCP for governed startup, retrieval, and delegation. Supports cloud and reachable on-premises deployments. |
+| [WordPress](wordpress/README.md) | WordPress and Elementor MCP connectors for content, layout, media, and sandboxed export and import. |
+| [Microsoft 365](microsoft-365/README.md) | Team Assistant MCP for Planner, Teams, SharePoint Lists, and OneNote. Uses Microsoft Graph with per-user OAuth and OS-keychain token storage. |
+| [Microsoft 365 Copilot MCP package](omatic-server/README.md) | A separate connector archive for the Microsoft 365 admin center tool registry. |
 
-## This pack ships MCP servers — and that is the point
+## Install a connector
 
-Supply ships local MCP connectors and remote MCP connections. The Server
-connector uses the portable Agent Plugins format where supported, with
-host-specific setup for other clients. See
-`o-matic-server/adapters/README.md` for the supported routes and limits.
+Where the host supports marketplace commands, add Supply and install the connector you need.
 
-## Choose your agents
+```text
+/plugin marketplace add lucidIT-LLC/o-matic-supply
+/plugin install o-matic-server@o-matic-supply
+```
 
-**o-MATIC Core Crew** supplies the publicly distributed Probot, Fred, and Data
-skills and agent definitions. These use the existing o-MATIC Server connector.
+For Cursor Teams and Enterprise, a team admin can import the repository under **Dashboard → Plugins & MCPs → Team Marketplaces → Add Marketplace → Import from Repo**. See the [host adapter guide](o-matic-server/adapters/README.md) for other installation routes.
 
-Agency, Firm, and Studio are access-controlled packs. Assemble a local Supply
-marketplace with your existing GitHub access to browse your selected packs
-together. Agency includes the core crew, so the assembled catalog lists Agency
-once in place of Core Crew.
+Use your existing Server connection when it already works. The cloud endpoint is `https://factory.o-matic.ai/mcp`. For a new on-premises connection, use the [connection setup page](o-matic-server/setup/index.html) and enter the HTTPS endpoint that your host can reach. The host handles OAuth and SSO.
+
+## Install native Codex agents
+
+From a checkout or assembled marketplace, run the installer with Python 3.11 or later. The first command previews the full roster. The second applies it.
 
 ```sh
-python3 scripts/assemble-marketplace.py ~/omatic-supply-local \
-  --include agency --include firm --include studio
+python3 scripts/install-workstation-agents.py --project /path/to/project
+python3 scripts/install-workstation-agents.py --project /path/to/project --apply
 ```
 
-Omit any `--include` you do not need. Add the assembled directory as the local
-marketplace in your host and install the entries you want. The private packs
-remain on your computer under your existing access.
+Use `--role` to select individual agents. See the [migration guide](MIGRATION.md) to retire older persona packs and preserve backups. Read the [A2A guide](o-matic-server/A2A.md) to enroll a worker and verify its return in the Server ledger.
 
-## Install
+To assemble a local copy of the complete public marketplace, run:
 
-```
-/plugin marketplace add lucidIT-LLC/o-matic-supply
-/plugin install wordpress@o-matic-supply
+```sh
+python3 scripts/assemble-marketplace.py ~/omatic-supply-local
 ```
 
-**Cursor Teams and Enterprise:** a team admin can import `lucidIT-LLC/o-matic-supply` as a team marketplace from **Dashboard → Plugins & MCPs → Team Marketplaces → Add Marketplace → Import from Repo**, then install the connector they need in Cursor Customize. The o-MATIC Server package uses remote HTTP MCP; the local WordPress and Microsoft 365 plugins keep their existing setup. See `o-matic-server/SETUP.md` and `o-matic-server/adapters/README.md` for cloud/on-prem and cross-host details. `o-matic-server/DESIGN.md` records startup limits and authority boundaries. Cursor requires public Marketplace plugins to be open source; this repository's BUSL license is not eligible for public Marketplace submission. The team marketplace route remains available under the configured repository access. See [Cursor's plugin guide](https://cursor.com/docs/plugins) and [Marketplace submission page](https://cursor.com/marketplace/publish).
+Add the resulting directory as a local marketplace in your host. The assembly includes Gold and its installer from this checkout.
 
-Configure the connection with `wordpress_factory_configure` before use, and read
-`wordpress_factory_usage_guide` for the current capability summary. Forwarded
-upstream tools are namespaced `wp__` and `elementor__`; never call unprefixed
-upstream names through the connector.
+## Security and license
 
-Slate is not an o-MATIC Supply product. Per decision #414, it is a free factory
-surface built into the o-MATIC Server, not sold or installed from this
-marketplace — see the o-MATIC Server distribution for it.
+Read [Security](SECURITY.md) before deploying. The connectors use host-managed credentials and existing authentication controls. The package ships no credentials or factory grants.
 
-## o-MATIC Server connection
-
-Cloud endpoint: `https://factory.o-matic.ai/mcp`. The user completes OAuth/SSO
-in the host. For on-prem, open `o-matic-server/setup/index.html`, check
-**Use an on-premises Server**, enter its HTTPS MCP URL, and import the generated
-configuration. The selected Server must be reachable from that host and expose
-compatible OAuth discovery.
-
-See [A2A setup and verification](o-matic-server/A2A.md) for dispatch and same-kernel returns. Call Server `startup` before factory work. The Supply package contains the
-connector and setup instructions; use the Agency Probot skill or the host's
-required startup instruction to run the sequence in each conversation.
-Installing the connector does not force every host to run startup, create
-grants, or add governance.
-
-## Security
-
-**This pack executes local connectors and manages a remote Server connection.**
-Read `SECURITY.md` before deploying it. No credentials ship in the repository;
-local connectors keep their existing credential controls and the Server
-connection uses host-managed OAuth/SSO.
-
-## License
-
-Business Source License 1.1 (BUSL). See `LICENSE.md`. Converts to Apache License, Version 2.0 on 2030-09-05.
+Supply uses the [Business Source License 1.1](LICENSE.md) and converts to Apache License 2.0 on 2030-09-05.

@@ -1,0 +1,9 @@
+{
+  "name": "omatic-gold-agents",
+  "version": "1.0.0",
+  "description": "The complete published o-MATIC gold roster, native Codex workstation profiles and governed A2A templates.",
+  "author": {
+    "name": "LucidIT, LLC"
+  },
+  "license": "BUSL-1.1"
+}

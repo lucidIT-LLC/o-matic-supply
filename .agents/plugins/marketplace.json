@@ -1,6 +1,6 @@
 {
   "name": "o-matic-supply",
-  "description": "o-MATIC Supply — connectors and optional factory agents.",
+  "description": "o-MATIC Supply — connectors and the complete gold agent roster.",
   "plugins": [
     {
       "name": "wordpress",
@@ -30,14 +30,15 @@
       }
     },
     {
-      "name": "omatic-core-crew",
+      "name": "omatic-gold-agents",
       "source": {
         "source": "local",
-        "path": "./omatic-core-crew"
+        "path": "./omatic-gold-agents"
       },
       "category": "Productivity",
+      "description": "All 15 published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
       "interface": {
-        "displayName": "o-MATIC Core Crew"
+        "displayName": "o-MATIC Gold Agents"
       }
     }
   ]
