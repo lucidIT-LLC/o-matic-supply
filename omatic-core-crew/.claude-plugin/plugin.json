@@ -1,0 +1,27 @@
+{
+  "name": "omatic-core-crew",
+  "displayName": "o-MATIC Core Crew",
+  "version": "1.3.0",
+  "description": "Install Probot, Fred, and Data. The crew uses the existing o-MATIC Server MCP connection and its factory grants.",
+  "author": {
+    "name": "LucidIT, LLC",
+    "url": "https://o-matic.ai"
+  },
+  "homepage": "https://o-matic.ai",
+  "repository": "https://github.com/lucidIT-LLC/o-matic-supply",
+  "license": "BUSL-1.1",
+  "keywords": [
+    "o-matic",
+    "mcp",
+    "factory",
+    "probot",
+    "fred",
+    "data"
+  ],
+  "skills": "./skills/",
+  "agents": [
+    "./agents/probot.md",
+    "./agents/fred.md",
+    "./agents/data.md"
+  ]
+}

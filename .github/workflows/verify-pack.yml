@@ -47,3 +47,6 @@ jobs:
 
       - name: Catalog versions match each plugin.json
         run: node scripts/check-catalog-versions.mjs .
+
+      - name: Assemble the public Supply marketplace
+        run: python3 scripts/assemble-marketplace.py "$RUNNER_TEMP/supply-marketplace"
