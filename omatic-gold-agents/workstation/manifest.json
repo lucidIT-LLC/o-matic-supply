@@ -116,20 +116,6 @@
       },
       "source_version_id": 101,
       "onesheet_available": true
-    },
-    {
-      "name": "smith",
-      "role": "Critical Analyst / Factory Auditor",
-      "native_profile": "workstation/codex/agents/smith.toml",
-      "sha256": "412ea32c86b46bf61d00aacaeef091beaf1cfa2dc782a9a4d48fbf1603b596e6",
-      "gold": {
-        "agent_name": "smith",
-        "version": 2,
-        "identity_signature": "e022a10993e4ee1b5d035da8db962e5d",
-        "source_sha256": "6642b2af098dc6d0da9eac37fb064c53e0293a2c2cf262ce95ca0a5e671b37d9"
-      },
-      "source_version_id": 107,
-      "onesheet_available": true
     }
   ]
 }

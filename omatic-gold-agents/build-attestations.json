@@ -59,13 +59,6 @@
       "persona_version_id": 101,
       "output_checksum": "7e0d559a47f834539314bc0bea66a46e507f85728a943f6379d4d625e918a36c",
       "output_bytes": 16033
-    },
-    {
-      "id": 154,
-      "agent_name": "smith",
-      "persona_version_id": 107,
-      "output_checksum": "412ea32c86b46bf61d00aacaeef091beaf1cfa2dc782a9a4d48fbf1603b596e6",
-      "output_bytes": 15115
     }
   ]
 }

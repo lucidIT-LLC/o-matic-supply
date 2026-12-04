@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "omatic-gold-agents"
 VERSION = "1.0.0"
-ROSTER = set("brandy carver data fred jake monet probot scout smith".split())
+ROSTER = set("brandy carver data fred jake monet probot scout".split())
 RUNTIME = """You are a native Codex workstation agent. Your full published gold identity follows below;
 it is embedded here and does not depend on loading a SKILL.md to establish your role.
 Use the current host's inherited permissions, tools, model/provider, MCP servers and approvals.

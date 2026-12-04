@@ -36,7 +36,7 @@
         "path": "./omatic-gold-agents"
       },
       "category": "Productivity",
-      "description": "Nine published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
+      "description": "Eight published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
       "interface": {
         "displayName": "o-MATIC Gold Agents"
       }

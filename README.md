@@ -8,15 +8,17 @@
 
 # o-MATIC Supply
 
-Supply 1.7 brings nine published gold agent identities and the o-MATIC connectors into one public marketplace. The agent pack includes the full character, lane, and voice contracts and native Codex profiles. Each deployment uses the host's existing permissions and the factory's live Server grants.
+Supply 1.7 brings eight published gold agent identities and the o-MATIC connectors into one public marketplace. The agent pack includes the full character, lane, and voice contracts and native Codex profiles. Each deployment uses the host's existing permissions and the factory's live Server grants.
 
 | Package | What it contains |
 |---|---|
-| [o-MATIC Gold Agents](omatic-gold-agents/README.md) | Brandy, Carver, Data, Fred, Jake, Monet, Probot, Scout, and Smith. |
+| [o-MATIC Gold Agents](omatic-gold-agents/README.md) | Brandy, Carver, Data, Fred, Jake, Monet, Probot, and Scout. |
 | [o-MATIC Server](o-matic-server/SETUP.md) | Remote MCP for governed startup, retrieval, and delegation. Supports cloud and reachable on-premises deployments. |
 | [WordPress](wordpress/README.md) | WordPress and Elementor MCP connectors for content, layout, media, and sandboxed export and import. |
 | [Microsoft 365](microsoft-365/README.md) | Team Assistant MCP for Planner, Teams, SharePoint Lists, and OneNote. Uses Microsoft Graph with per-user OAuth and OS-keychain token storage. |
 | [Microsoft 365 Copilot MCP package](omatic-server/README.md) | A separate connector archive for the Microsoft 365 admin center tool registry. |
+
+Andy belongs to phot-o-MATIC.
 
 ## Install a connector
 

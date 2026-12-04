@@ -11,7 +11,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "omatic-gold-agents"
-ROSTER = set("brandy carver data fred jake monet probot scout smith".split())
+ROSTER = set("brandy carver data fred jake monet probot scout".split())
 PROJECTIONS = ("agents", "workstation", "a2a")
 MANIFESTS = (".codex-plugin/plugin.json", ".claude-plugin/plugin.json",
              ".cursor-plugin/plugin.json", "plugin.json")

@@ -44,11 +44,11 @@ class InstallTests(unittest.TestCase):
         self.codex.mkdir()
         self.config.write_text(CONFIG)
         plan = installer.install(self.project)
-        self.assertEqual(len(plan["roles"]), 9)
+        self.assertEqual(len(plan["roles"]), 8)
         self.assertFalse(self.agents.exists())
         result = installer.install(self.project, apply=True)
-        self.assertEqual(len(list(self.agents.glob("*.toml"))), 9)
-        self.assertEqual(len(json.loads((self.agents / "omatic-bindings.json").read_text())["files"]), 9)
+        self.assertEqual(len(list(self.agents.glob("*.toml"))), 8)
+        self.assertEqual(len(json.loads((self.agents / "omatic-bindings.json").read_text())["files"]), 8)
         self.assertEqual(self.config.read_bytes(), CONFIG.encode())
         self.assertFalse(result["runtime_verified"])
         self.assertEqual(installer.install(self.project, apply=True)["files_to_change"], [])
@@ -107,7 +107,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), CONFIG.encode())
 
     def test_refuse_unknown_role_and_symlink(self):
-        for role in ("andy", "jay", "jerry", "jo", "netbot", "tim", "walter"):
+        for role in ("andy", "jay", "jerry", "jo", "netbot", "smith", "tim", "walter"):
             with self.subTest(role=role), self.assertRaisesRegex(ValueError, "unknown roles"):
                 installer.install(self.project, [role], apply=True)
         self.codex.symlink_to(self.root / "missing", target_is_directory=True)
@@ -117,7 +117,7 @@ class InstallTests(unittest.TestCase):
     def test_concurrent_apply_is_refused(self):
         lock = self.project / ".omatic-agent-install.lock"
         lock.mkdir()
-        self.assertEqual(len(installer.install(self.project)["roles"]), 9)
+        self.assertEqual(len(installer.install(self.project)["roles"]), 8)
         with self.assertRaisesRegex(ValueError, "another installation is active"):
             installer.install(self.project, apply=True)
         self.assertTrue(lock.is_dir())

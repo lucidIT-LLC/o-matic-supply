@@ -1,6 +1,6 @@
 # o-MATIC Gold Agents
 
-Supply packages nine published gold agents for native Codex workstations. The same pack distributes the gold records and portable Markdown definitions for review and for hosts whose agent format supports them.
+Supply packages eight published gold agents for native Codex workstations. The same pack distributes the gold records and portable Markdown definitions for review and for hosts whose agent format supports them.
 
 | Role | Lane |
 |---|---|
@@ -12,7 +12,6 @@ Supply packages nine published gold agents for native Codex workstations. The sa
 | Monet | Visual design, typography, and art direction |
 | Probot | Factory startup and orchestration |
 | Scout | Research and source verification |
-| Smith | Critical review and risk assessment |
 
 ## Install
 
