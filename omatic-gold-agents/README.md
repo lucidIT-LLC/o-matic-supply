@@ -4,7 +4,7 @@ Supply packages the full published roster for native Codex workstations. The sam
 
 | Role | Lane |
 |---|---|
-| Andy | Apple platforms and support |
+| Andy | Photography coaching |
 | Brandy | Brand, market, and channel strategy |
 | Carver | Software implementation and delivery |
 | Data | Data analysis, PostgreSQL, and retrieval |
