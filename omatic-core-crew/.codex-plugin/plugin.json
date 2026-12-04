@@ -1,0 +1,10 @@
+{
+  "name": "omatic-core-crew",
+  "version": "1.3.0",
+  "description": "Probot, Fred, and Data for an existing o-MATIC Server MCP connection.",
+  "author": {
+    "name": "LucidIT, LLC"
+  },
+  "skills": "./skills/",
+  "license": "BUSL-1.1"
+}

@@ -4,25 +4,25 @@
     "name": "LucidIT, LLC"
   },
   "metadata": {
-    "description": "o-MATIC Supply \u2014 tools, not people. WordPress/Elementor, Microsoft 365, and o-MATIC Server MCP connectors.",
-    "version": "1.5.0"
+    "description": "o-MATIC Supply — connectors and optional factory agents.",
+    "version": "1.6.0"
   },
   "plugins": [
     {
       "name": "wordpress",
       "source": "./wordpress",
-      "description": "o-MATIC Supply \u2014 WordPress and Elementor MCP connectors. Tools, not people.",
+      "description": "o-MATIC Supply — WordPress and Elementor MCP connectors. Tools, not people.",
       "version": "1.4.2",
-      "displayName": "o-MATIC Supply \u2014 WordPress & Elementor",
+      "displayName": "o-MATIC Supply — WordPress & Elementor",
       "logo": "wordpress/assets/logo.png",
       "category": "productivity"
     },
     {
       "name": "microsoft-365",
       "source": "./microsoft-365",
-      "description": "o-MATIC Supply \u2014 Team Assistant (Microsoft 365) MCP connector. Tools, not people.",
+      "description": "o-MATIC Supply — Team Assistant (Microsoft 365) MCP connector. Tools, not people.",
       "version": "0.3.2",
-      "displayName": "o-MATIC Supply \u2014 Team Assistant (Microsoft 365)",
+      "displayName": "o-MATIC Supply — Team Assistant (Microsoft 365)",
       "logo": "microsoft-365/assets/logo.png",
       "category": "productivity"
     },
@@ -32,6 +32,14 @@
       "description": "Connect to the o-MATIC Server using OAuth/SSO.",
       "version": "0.1.0",
       "displayName": "o-MATIC Server",
+      "category": "productivity"
+    },
+    {
+      "name": "omatic-core-crew",
+      "displayName": "o-MATIC Core Crew",
+      "source": "./omatic-core-crew",
+      "version": "1.3.0",
+      "description": "Probot, Fred, and Data for an existing o-MATIC Server connection.",
       "category": "productivity"
     }
   ]

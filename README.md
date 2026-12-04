@@ -8,17 +8,14 @@
 
 # o-MATIC Supply
 
-**Tools, not people.**
-
-You don't go to a hardware store for a marketing manager, and you don't hire a
-person when what you need is a wrench. o-MATIC Supply is where the equipment
-lives.
+Install the connectors and factory agents you need from one marketplace.
 
 | Plugin / package | What you get |
 |---|---|
 | `wordpress@o-matic-supply` | The **WordPress** and **Elementor** MCP connectors — site and content operations, Elementor page building, template and theme work, media handling, and a sandboxed export/import path. |
 | `microsoft-365@o-matic-supply` | The **Team Assistant** MCP connector — governed read/write access to Microsoft Planner (including Goals), Teams channels, SharePoint Lists, and OneNote over Microsoft Graph, with per-user OAuth device-code sign-in and OS-keychain token storage. |
 | `o-matic-server@o-matic-supply` | The **o-MATIC Server** remote MCP connector — OAuth/SSO access to the Server's governed tools, with a cloud default and on-prem endpoint setup. |
+| `omatic-core-crew@o-matic-supply` | Probot, Fred, and Data. Uses your existing Server connection for startup and delegation. |
 | `omatic-server/` (Copilot zip) | The **o-MATIC Server** Microsoft 365 Copilot **MCP connector** (not an agent, not Probot). Built zip uploads via M365 admin center **Agents → Tools → Registry → Upload**. See `omatic-server/README.md`. |
 
 ## This pack ships MCP servers — and that is the point
@@ -28,18 +25,24 @@ connector uses the portable Agent Plugins format where supported, with
 host-specific setup for other clients. See
 `o-matic-server/adapters/README.md` for the supported routes and limits.
 
-Supply remains the connector shelf. The people who use these tools ship
-separately in **o-MATIC Agency**, **o-MATIC Firm**, and **o-MATIC Studio**.
+## Choose your agents
 
-## The other doors
+**o-MATIC Core Crew** supplies the publicly distributed Probot, Fred, and Data
+skills and agent definitions. These use the existing o-MATIC Server connector.
 
-- **o-MATIC Agency** — staff who *run* the factory: Probot, Fred, Data
-- **o-MATIC Firm** — expertise you *retain*: Smith, Jake
-- **o-MATIC Studio** — people who *design and build*: Brandy, Carver, Monet, Jo, Pixel
-- **o-MATIC Supply** — *tools*: WordPress/Elementor, Microsoft 365, and Server connectors
+Agency, Firm, and Studio are access-controlled packs. Assemble a local Supply
+marketplace with your existing GitHub access to browse your selected packs
+together. Agency includes the core crew, so the assembled catalog lists Agency
+once in place of Core Crew.
 
-Studio and Supply are designed to be used together: Carver and Monet do the work,
-these connectors are what they reach for.
+```sh
+python3 scripts/assemble-marketplace.py ~/omatic-supply-local \
+  --include agency --include firm --include studio
+```
+
+Omit any `--include` you do not need. Add the assembled directory as the local
+marketplace in your host and install the entries you want. The private packs
+remain on your computer under your existing access.
 
 ## Install
 
@@ -48,7 +51,7 @@ these connectors are what they reach for.
 /plugin install wordpress@o-matic-supply
 ```
 
-**Cursor Teams and Enterprise:** a team admin can import `lucidIT-LLC/o-matic-supply` as a team marketplace from **Dashboard → Plugins & MCPs → Team Marketplaces → Add Marketplace → Import from Repo**, then install the connector they need in Cursor Customize. The o-MATIC Server package uses remote HTTP MCP; the local WordPress and Microsoft 365 plugins keep their existing setup. See `o-matic-server/SETUP.md` and `o-matic-server/adapters/README.md` for cloud/on-prem and cross-host details. `o-matic-server/DESIGN.md` records startup limits and authority boundaries. Cursor requires public Marketplace plugins to be open source; this repository's BUSL license is not eligible for public Marketplace submission. The team marketplace route remains available under the configured repository access. Current published release: `supply--v1.5.0`. See [Cursor's plugin guide](https://cursor.com/docs/plugins) and [Marketplace submission page](https://cursor.com/marketplace/publish).
+**Cursor Teams and Enterprise:** a team admin can import `lucidIT-LLC/o-matic-supply` as a team marketplace from **Dashboard → Plugins & MCPs → Team Marketplaces → Add Marketplace → Import from Repo**, then install the connector they need in Cursor Customize. The o-MATIC Server package uses remote HTTP MCP; the local WordPress and Microsoft 365 plugins keep their existing setup. See `o-matic-server/SETUP.md` and `o-matic-server/adapters/README.md` for cloud/on-prem and cross-host details. `o-matic-server/DESIGN.md` records startup limits and authority boundaries. Cursor requires public Marketplace plugins to be open source; this repository's BUSL license is not eligible for public Marketplace submission. The team marketplace route remains available under the configured repository access. See [Cursor's plugin guide](https://cursor.com/docs/plugins) and [Marketplace submission page](https://cursor.com/marketplace/publish).
 
 Configure the connection with `wordpress_factory_configure` before use, and read
 `wordpress_factory_usage_guide` for the current capability summary. Forwarded
@@ -67,7 +70,7 @@ in the host. For on-prem, open `o-matic-server/setup/index.html`, check
 configuration. The selected Server must be reachable from that host and expose
 compatible OAuth discovery.
 
-Call Server `startup` before factory work. The Supply package contains the
+See [A2A setup and verification](o-matic-server/A2A.md) for dispatch and same-kernel returns. Call Server `startup` before factory work. The Supply package contains the
 connector and setup instructions; use the Agency Probot skill or the host's
 required startup instruction to run the sequence in each conversation.
 Installing the connector does not force every host to run startup, create

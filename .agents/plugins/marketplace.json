@@ -1,6 +1,6 @@
 {
   "name": "o-matic-supply",
-  "description": "o-MATIC Supply \u2014 tools, not people. WordPress/Elementor, Microsoft 365, and o-MATIC Server MCP connectors.",
+  "description": "o-MATIC Supply — connectors and optional factory agents.",
   "plugins": [
     {
       "name": "wordpress",
@@ -25,7 +25,20 @@
         "path": "./o-matic-server"
       },
       "category": "Productivity",
-      "interface": {"displayName": "o-MATIC Server"}
+      "interface": {
+        "displayName": "o-MATIC Server"
+      }
+    },
+    {
+      "name": "omatic-core-crew",
+      "source": {
+        "source": "local",
+        "path": "./omatic-core-crew"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "o-MATIC Core Crew"
+      }
     }
   ]
 }
