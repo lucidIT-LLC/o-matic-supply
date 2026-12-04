@@ -1,24 +1,18 @@
 # o-MATIC Gold Agents
 
-Supply packages the full published roster for native Codex workstations. The same pack distributes the gold records and portable Markdown definitions for review and for hosts whose agent format supports them.
+Supply packages nine published gold agents for native Codex workstations. The same pack distributes the gold records and portable Markdown definitions for review and for hosts whose agent format supports them.
 
 | Role | Lane |
 |---|---|
-| Andy | Photography coaching |
 | Brandy | Brand, market, and channel strategy |
 | Carver | Software implementation and delivery |
 | Data | Data analysis, PostgreSQL, and retrieval |
 | Fred | Workspace, records, and file custody |
 | Jake | AI coaching and workflow learning |
-| Jay | Personal assistance and operational coordination |
-| Jerry | Household and business finance |
-| Jo | Editorial feedback and writing mentorship |
 | Monet | Visual design, typography, and art direction |
-| Netbot | Network and estate posture |
 | Probot | Factory startup and orchestration |
 | Scout | Research and source verification |
 | Smith | Critical review and risk assessment |
-| Walter | News and briefings |
 
 ## Install
 
@@ -42,4 +36,4 @@ See the [migration guide](../MIGRATION.md) for legacy pack retirement and backup
 - `build-attestations.json` records the Server build IDs, source version IDs, and exact native profile checksums.
 - `a2a/profiles/` and `a2a/agent-cards/` contain enrollment and HTTP Agent Card templates. An HTTP card needs a separately installed, authorized worker runtime.
 
-Factory activation requires the target's live agreement, role and grants, and a verified return on the original assignment. Walter's published gold is included. His current role one-sheet is unavailable, so enrollment remains opt-in and unverified. See [A2A setup and verification](../o-matic-server/A2A.md).
+Factory activation requires the target's live agreement, role and grants, and a verified return on the original assignment. See [A2A setup and verification](../o-matic-server/A2A.md).

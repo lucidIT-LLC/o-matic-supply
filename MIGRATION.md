@@ -1,6 +1,6 @@
 # Move to Supply 1.7
 
-Supply 1.7 places all 15 current gold agents in one public pack. Install the native Codex profiles from Gold, then retire legacy persona registrations where the same roles would appear twice. Keep your existing Server MCP registration for cloud or on-premises use.
+Supply 1.7 places nine published gold agents in one public pack. Install the native Codex profiles from Gold, then retire legacy persona registrations where the same roles would appear twice. Keep your existing Server MCP registration for cloud or on-premises use.
 
 ## Preview and apply
 

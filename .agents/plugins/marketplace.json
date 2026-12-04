@@ -1,6 +1,6 @@
 {
   "name": "o-matic-supply",
-  "description": "o-MATIC Supply — connectors and the complete gold agent roster.",
+  "description": "o-MATIC Supply — connectors and gold agents.",
   "plugins": [
     {
       "name": "wordpress",
@@ -36,7 +36,7 @@
         "path": "./omatic-gold-agents"
       },
       "category": "Productivity",
-      "description": "All 15 published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
+      "description": "Nine published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
       "interface": {
         "displayName": "o-MATIC Gold Agents"
       }

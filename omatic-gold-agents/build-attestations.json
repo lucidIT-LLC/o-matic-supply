@@ -5,13 +5,6 @@
   "template_version": "1.0.0",
   "builds": [
     {
-      "id": 141,
-      "agent_name": "andy",
-      "persona_version_id": 106,
-      "output_checksum": "af87c0a75e7323ebbbadcd1deb5a61fc09e9fab74c462376c831820f151bd633",
-      "output_bytes": 31362
-    },
-    {
       "id": 142,
       "agent_name": "brandy",
       "persona_version_id": 96,
@@ -47,39 +40,11 @@
       "output_bytes": 17270
     },
     {
-      "id": 147,
-      "agent_name": "jay",
-      "persona_version_id": 110,
-      "output_checksum": "79a67e4cbd6b38a6de8c10b7f21f80a2b84e96c11cd1a72ee8ecf24bb872f91b",
-      "output_bytes": 10298
-    },
-    {
-      "id": 148,
-      "agent_name": "jerry",
-      "persona_version_id": 104,
-      "output_checksum": "2e96698033dd10893dfb440ea6ae013ec1c6ef25c50637e96350ccc44a06a55c",
-      "output_bytes": 20065
-    },
-    {
-      "id": 149,
-      "agent_name": "jo",
-      "persona_version_id": 108,
-      "output_checksum": "fb923d8bbce230b18c0db4bf5f8775787b205e573106b4808ac44297553af76b",
-      "output_bytes": 17363
-    },
-    {
       "id": 150,
       "agent_name": "monet",
       "persona_version_id": 97,
       "output_checksum": "5dd068438c352b54ac9ae4cdda87e5fb958de25a49adaaf44039755e99cf4a69",
       "output_bytes": 21851
-    },
-    {
-      "id": 151,
-      "agent_name": "netbot",
-      "persona_version_id": 102,
-      "output_checksum": "2024a152213753b2c508756c4536e50895d24622f698911fbffeb45419709c5b",
-      "output_bytes": 17434
     },
     {
       "id": 152,
@@ -101,13 +66,6 @@
       "persona_version_id": 107,
       "output_checksum": "412ea32c86b46bf61d00aacaeef091beaf1cfa2dc782a9a4d48fbf1603b596e6",
       "output_bytes": 15115
-    },
-    {
-      "id": 155,
-      "agent_name": "walter",
-      "persona_version_id": 103,
-      "output_checksum": "380da41f18fc507b2d4ad372562ef3edcc9ffc222fc1c63d3c0cc43e3746920e",
-      "output_bytes": 28744
     }
   ]
 }

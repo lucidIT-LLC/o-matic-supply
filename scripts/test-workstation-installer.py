@@ -44,11 +44,11 @@ class InstallTests(unittest.TestCase):
         self.codex.mkdir()
         self.config.write_text(CONFIG)
         plan = installer.install(self.project)
-        self.assertEqual(len(plan["roles"]), 15)
+        self.assertEqual(len(plan["roles"]), 9)
         self.assertFalse(self.agents.exists())
         result = installer.install(self.project, apply=True)
-        self.assertEqual(len(list(self.agents.glob("*.toml"))), 15)
-        self.assertEqual(len(json.loads((self.agents / "omatic-bindings.json").read_text())["files"]), 15)
+        self.assertEqual(len(list(self.agents.glob("*.toml"))), 9)
+        self.assertEqual(len(json.loads((self.agents / "omatic-bindings.json").read_text())["files"]), 9)
         self.assertEqual(self.config.read_bytes(), CONFIG.encode())
         self.assertFalse(result["runtime_verified"])
         self.assertEqual(installer.install(self.project, apply=True)["files_to_change"], [])
@@ -100,15 +100,16 @@ class InstallTests(unittest.TestCase):
 
         with patch.object(installer, "atomic", side_effect=fail_config):
             with self.assertRaisesRegex(OSError, "test write failure"):
-                installer.install(self.project, ["andy", "data"], apply=True, replace=True, retire=True)
+                installer.install(self.project, ["brandy", "data"], apply=True, replace=True, retire=True)
         self.assertEqual(existing.read_text(), "original bytes")
-        self.assertFalse((self.agents / "andy.toml").exists())
+        self.assertFalse((self.agents / "brandy.toml").exists())
         self.assertFalse((self.agents / "omatic-bindings.json").exists())
         self.assertEqual(self.config.read_bytes(), CONFIG.encode())
 
     def test_refuse_unknown_role_and_symlink(self):
-        with self.assertRaisesRegex(ValueError, "unknown roles"):
-            installer.install(self.project, ["tim"], apply=True)
+        for role in ("andy", "jay", "jerry", "jo", "netbot", "tim", "walter"):
+            with self.subTest(role=role), self.assertRaisesRegex(ValueError, "unknown roles"):
+                installer.install(self.project, [role], apply=True)
         self.codex.symlink_to(self.root / "missing", target_is_directory=True)
         with self.assertRaisesRegex(ValueError, "symlinked"):
             installer.install(self.project, apply=True)
@@ -116,7 +117,7 @@ class InstallTests(unittest.TestCase):
     def test_concurrent_apply_is_refused(self):
         lock = self.project / ".omatic-agent-install.lock"
         lock.mkdir()
-        self.assertEqual(len(installer.install(self.project)["roles"]), 15)
+        self.assertEqual(len(installer.install(self.project)["roles"]), 9)
         with self.assertRaisesRegex(ValueError, "another installation is active"):
             installer.install(self.project, apply=True)
         self.assertTrue(lock.is_dir())
@@ -141,9 +142,9 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(names.count("omatic-gold-agents"), 1)
             self.assertTrue(set(names).isdisjoint({"agency", "firm", "studio", "omatic-core-crew"}))
         result = subprocess.run([sys.executable, market / "scripts/install-workstation-agents.py",
-                                 "--project", self.project, "--role", "walter"], check=True,
+                                 "--project", self.project, "--role", "scout"], check=True,
                                 capture_output=True, text=True)
-        self.assertEqual(json.loads(result.stdout)["roles"], ["walter"])
+        self.assertEqual(json.loads(result.stdout)["roles"], ["scout"])
 
 
 if __name__ == "__main__":

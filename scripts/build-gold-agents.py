@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "omatic-gold-agents"
 VERSION = "1.0.0"
+ROSTER = set("brandy carver data fred jake monet probot scout smith".split())
 RUNTIME = """You are a native Codex workstation agent. Your full published gold identity follows below;
 it is embedded here and does not depend on loading a SKILL.md to establish your role.
 Use the current host's inherited permissions, tools, model/provider, MCP servers and approvals.
@@ -40,7 +41,10 @@ def dump(path, value):
 
 def build():
     roster = []
-    for source in sorted((PACK / "source/gold").glob("*.json")):
+    sources = sorted((PACK / "source/gold").glob("*.json"))
+    if {source.stem for source in sources} != ROSTER:
+        raise ValueError("gold source files differ from the Supply roster")
+    for source in sources:
         gold = json.loads(source.read_text())
         name, version = gold["agent_name"], gold["version"]
         assert source.stem == name and version["review_status"] == "published"
@@ -83,7 +87,6 @@ def build():
                 "defaultInputModes": ["text/plain"], "defaultOutputModes": ["text/plain"],
                 "skills": [{"id": name, "name": version["role"], "description": description,
                             "tags": ["o-matic", name]}]}})
-    assert len(roster) == 15, f"Expected the complete published roster, got {len(roster)}"
     dump(PACK / "workstation/manifest.json", {"schema": 1, "version": VERSION, "host": "codex-workspace",
         "permissions": "inherited from parent; Server grants remain authoritative",
         "mcp": "reuse existing parent connection; never replace its URL, OAuth or approvals",

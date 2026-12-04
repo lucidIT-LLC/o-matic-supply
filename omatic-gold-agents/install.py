@@ -191,7 +191,7 @@ def install_plan(project, roles, apply, replace, retire, host_config, mcp_alias,
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--project", type=Path, required=True)
-    p.add_argument("--role", action="append", help="repeat to select roles; default is all 15")
+    p.add_argument("--role", action="append", help="repeat to select roles; defaults to the Supply roster")
     p.add_argument("--apply", action="store_true", help="default prints a plan")
     p.add_argument("--replace-existing", action="store_true", help="back up and replace inspected, unmanaged profiles")
     p.add_argument("--retire-legacy", action="store_true", help="disable legacy persona plugin sections in the selected config")

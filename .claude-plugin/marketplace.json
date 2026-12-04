@@ -6,7 +6,7 @@
     "email": "lucideye@icloud.com"
   },
   "metadata": {
-    "description": "o-MATIC Supply — connectors and the complete gold agent roster.",
+    "description": "o-MATIC Supply — connectors and gold agents.",
     "version": "1.7.0"
   },
   "plugins": [
@@ -102,7 +102,7 @@
       "name": "omatic-gold-agents",
       "source": "./omatic-gold-agents",
       "category": "Productivity",
-      "description": "All 15 published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
+      "description": "Nine published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
       "version": "1.0.0",
       "displayName": "o-MATIC Gold Agents",
       "metadata": {

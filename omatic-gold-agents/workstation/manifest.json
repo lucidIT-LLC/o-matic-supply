@@ -6,20 +6,6 @@
   "mcp": "reuse existing parent connection; never replace its URL, OAuth or approvals",
   "agents": [
     {
-      "name": "andy",
-      "role": "Photography Coach",
-      "native_profile": "workstation/codex/agents/andy.toml",
-      "sha256": "af87c0a75e7323ebbbadcd1deb5a61fc09e9fab74c462376c831820f151bd633",
-      "gold": {
-        "agent_name": "andy",
-        "version": 2,
-        "identity_signature": "51a6d528a5f019a848b49004708dd3e8",
-        "source_sha256": "02812b2dfc4f9b957c260904d02622d47b3d152b6cc0f165b2602e3f9b216e59"
-      },
-      "source_version_id": 106,
-      "onesheet_available": true
-    },
-    {
       "name": "brandy",
       "role": "Brand and Marketing Strategist",
       "native_profile": "workstation/codex/agents/brandy.toml",
@@ -90,48 +76,6 @@
       "onesheet_available": true
     },
     {
-      "name": "jay",
-      "role": "Personal assistant and operational desk",
-      "native_profile": "workstation/codex/agents/jay.toml",
-      "sha256": "79a67e4cbd6b38a6de8c10b7f21f80a2b84e96c11cd1a72ee8ecf24bb872f91b",
-      "gold": {
-        "agent_name": "jay",
-        "version": 3,
-        "identity_signature": "97d0696b534693cf481129904a5b3611",
-        "source_sha256": "97c22aaad0af98a1446e87554675cdc368a7406a4aa851a41c61d9db8787e6b2"
-      },
-      "source_version_id": 110,
-      "onesheet_available": true
-    },
-    {
-      "name": "jerry",
-      "role": "Accountant (tax, bookkeeping, business and household finance)",
-      "native_profile": "workstation/codex/agents/jerry.toml",
-      "sha256": "2e96698033dd10893dfb440ea6ae013ec1c6ef25c50637e96350ccc44a06a55c",
-      "gold": {
-        "agent_name": "jerry",
-        "version": 2,
-        "identity_signature": "b5f3590a09c4227f52f9fe42c115f6e7",
-        "source_sha256": "5864468a541b8fd24f8e9b07ce8a1057b9c0cee993bcc3dcb0ea6756ca414b5a"
-      },
-      "source_version_id": 104,
-      "onesheet_available": true
-    },
-    {
-      "name": "jo",
-      "role": "Writing Coach",
-      "native_profile": "workstation/codex/agents/jo.toml",
-      "sha256": "fb923d8bbce230b18c0db4bf5f8775787b205e573106b4808ac44297553af76b",
-      "gold": {
-        "agent_name": "jo",
-        "version": 2,
-        "identity_signature": "fe7deafd7f3deeb676e1414f5f56235f",
-        "source_sha256": "20bd6f11d9e0cc16692e011dd4356e09b2be0444d10eec93e1605d2a26de6d08"
-      },
-      "source_version_id": 108,
-      "onesheet_available": true
-    },
-    {
       "name": "monet",
       "role": "Visual Designer & Art Director",
       "native_profile": "workstation/codex/agents/monet.toml",
@@ -143,20 +87,6 @@
         "source_sha256": "e6961723eb949526eb3ce7144ab5723e30487e693b088d47edf27658dcb1f499"
       },
       "source_version_id": 97,
-      "onesheet_available": true
-    },
-    {
-      "name": "netbot",
-      "role": "MoM Front Agent & Network Operations Desk",
-      "native_profile": "workstation/codex/agents/netbot.toml",
-      "sha256": "2024a152213753b2c508756c4536e50895d24622f698911fbffeb45419709c5b",
-      "gold": {
-        "agent_name": "netbot",
-        "version": 3,
-        "identity_signature": "b36c706c9a18d6ade16fe924d4b3e3af",
-        "source_sha256": "0ddd26bd19c654665a45e3010533c7dee0faecc300bd8372dee347dcc4b6697c"
-      },
-      "source_version_id": 102,
       "onesheet_available": true
     },
     {
@@ -200,20 +130,6 @@
       },
       "source_version_id": 107,
       "onesheet_available": true
-    },
-    {
-      "name": "walter",
-      "role": "News Anchor",
-      "native_profile": "workstation/codex/agents/walter.toml",
-      "sha256": "380da41f18fc507b2d4ad372562ef3edcc9ffc222fc1c63d3c0cc43e3746920e",
-      "gold": {
-        "agent_name": "walter",
-        "version": 2,
-        "identity_signature": "18f454e6c5759be934180fb4b5bd6bac",
-        "source_sha256": "27247abb23bbac849c260978229761e6b04a8d880e47caed38f8efe8011a3437"
-      },
-      "source_version_id": 103,
-      "onesheet_available": false
     }
   ]
 }
