@@ -30,7 +30,7 @@ points:
   it does not install this plugin format.
 - Package installation can distribute MCP configuration, but hosts decide when
   instructions load and whether a session-start hook runs. Supply stays a
-  connector pack; the Agency Probot skill owns the startup persona/workflow.
+  connector pack; the Gold pack supplies Probot’s native Codex profile.
 - Therefore, plugin installation cannot guarantee `startup` on every new
   conversation. Hosts with lifecycle hooks can add a host-specific startup
   gate; other hosts need a required instruction or an explicit startup step.
@@ -60,7 +60,7 @@ For each conversation that may use factory capabilities:
 4. Read and report the Server's returned state; do not recompute readiness.
 5. If the host cannot preserve a conversation key, report that continuity limit.
 
-The Agency Probot skill documents this sequence. To make it automatic, install a host-level
+The Gold pack supplies Probot’s native Codex profile for this sequence. To make it automatic, install a host-level
 required instruction or supported session hook separately. Do not encode
 factory-specific names, policies, roster, session state, or memory in plugin
 files.
@@ -72,7 +72,7 @@ files.
 | Policies, SOPs, roster, factory grants, tasks, decisions, memory, audit and readiness | o-MATIC Server database | These change per factory and are governed by the Server. |
 | OAuth tokens and host pairing | Agent host's auth store and the Server's identity layer | Credentials are per host/user and must not be copied between clients. |
 | Server endpoint selection | Host plugin configuration; cloud URL as default | Different clients may reach different Server deployments. Store no secret here. |
-| Portable startup sequence | Agency Probot skill and host instructions; this package documents the connection requirements | It is a repeatable client workflow, separate from the connector. |
+| Portable startup sequence | Gold Probot profile and host instructions; this package documents the connection requirements | It is a repeatable client workflow, separate from the connector. |
 | Required startup enforcement | Host settings/hooks, or a future Server gate | The portable plugin format does not run uniformly on every host. |
 | Project files, client-specific rules and local environment context | Relevant workspace/repository | These are local to the project and cannot safely move to a shared Server plugin. |
 

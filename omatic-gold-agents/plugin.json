@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "omatic-gold-agents",
+  "version": "1.0.0",
+  "description": "Eight gold agents with native workstation profiles and an installer that preserves the existing Server connection."
+}

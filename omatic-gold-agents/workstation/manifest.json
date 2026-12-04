@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "host": "codex-workspace",
+  "permissions": "inherited from parent; Server grants remain authoritative",
+  "mcp": "reuse existing parent connection; never replace its URL, OAuth or approvals",
+  "agents": [
+    {
+      "name": "brandy",
+      "role": "Brand and Marketing Strategist",
+      "native_profile": "workstation/codex/agents/brandy.toml",
+      "sha256": "054bbe39cc9a9e19038f54580a1bb9b0e8b78980e46f3b94450bbe42dbd9c39e",
+      "gold": {
+        "agent_name": "brandy",
+        "version": 4,
+        "identity_signature": "4fe5da000b390cc83c66b07ee39bc23e",
+        "source_sha256": "7431a1c2c232aa379a531ad92dfff3ba178ef96d7fa51c28cba87a5d3fd97f1a"
+      },
+      "source_version_id": 96,
+      "onesheet_available": true
+    },
+    {
+      "name": "carver",
+      "role": "Web and Factory Implementation Engineer",
+      "native_profile": "workstation/codex/agents/carver.toml",
+      "sha256": "4b890b4bc9440a3010f27b80dced359b9901d4c9e1593c26fcfef5c5172ccfc2",
+      "gold": {
+        "agent_name": "carver",
+        "version": 3,
+        "identity_signature": "e30789f53fe6448a1b276cc877f8020e",
+        "source_sha256": "92826b79cd9b72f4d6002e1a4a4e598cd03e34e8baf331b9d6e9957f607bd02b"
+      },
+      "source_version_id": 95,
+      "onesheet_available": true
+    },
+    {
+      "name": "data",
+      "role": "PostgreSQL Vector Systems Engineer & Factory DBA",
+      "native_profile": "workstation/codex/agents/data.toml",
+      "sha256": "dde9edec74cf9ab236d47af4f6403b654566dcbf5457a60d761d4ccf77e6d6b3",
+      "gold": {
+        "agent_name": "data",
+        "version": 3,
+        "identity_signature": "379194603eb19974b8c1ceed62f1f744",
+        "source_sha256": "46c3d72af0ad3bbf4439d5d7d7ac12395e1adab226499c2188b0427dcca59163"
+      },
+      "source_version_id": 94,
+      "onesheet_available": true
+    },
+    {
+      "name": "fred",
+      "role": "Document Intelligence Archivist & Workspace Custodian",
+      "native_profile": "workstation/codex/agents/fred.toml",
+      "sha256": "451d4bd9b21e65b65b0d94b00a264a50c0a4620614c87a5598be1a86d43eb915",
+      "gold": {
+        "agent_name": "fred",
+        "version": 4,
+        "identity_signature": "741993bc2c60fa16f53dbeaed5680e67",
+        "source_sha256": "a5a91d155d482e076501fe17bec37915c8d7c3346b7818c0edfa17f1beb0d832"
+      },
+      "source_version_id": 93,
+      "onesheet_available": true
+    },
+    {
+      "name": "jake",
+      "role": "AI Coach",
+      "native_profile": "workstation/codex/agents/jake.toml",
+      "sha256": "8076cd381562c1eff13780cf6bf6b36afdf1af3a18e37ed0630926ea12066b71",
+      "gold": {
+        "agent_name": "jake",
+        "version": 2,
+        "identity_signature": "8755c1f939f17e74af83810fc10bc827",
+        "source_sha256": "766d6d43641dd9b0d24be8397bf86015f9a5838119d157bab0ca9abdbcc6fb52"
+      },
+      "source_version_id": 105,
+      "onesheet_available": true
+    },
+    {
+      "name": "monet",
+      "role": "Visual Designer & Art Director",
+      "native_profile": "workstation/codex/agents/monet.toml",
+      "sha256": "5dd068438c352b54ac9ae4cdda87e5fb958de25a49adaaf44039755e99cf4a69",
+      "gold": {
+        "agent_name": "monet",
+        "version": 4,
+        "identity_signature": "47b48901ee8b284abb932e7f37333ec9",
+        "source_sha256": "e6961723eb949526eb3ce7144ab5723e30487e693b088d47edf27658dcb1f499"
+      },
+      "source_version_id": 97,
+      "onesheet_available": true
+    },
+    {
+      "name": "probot",
+      "role": "Factory Operations Orchestrator",
+      "native_profile": "workstation/codex/agents/probot.toml",
+      "sha256": "686916a7438e83e9d7309a451058d38c855a014d9bf1fd987814580d63ddbb51",
+      "gold": {
+        "agent_name": "probot",
+        "version": 3,
+        "identity_signature": "631af1bd2a173b5cf238c2f466e7d9e6",
+        "source_sha256": "ba03fef3e0b6386db3bbab6b7c360e07d96c1ed4e59ec90d9ba2af660bb1577f"
+      },
+      "source_version_id": 92,
+      "onesheet_available": true
+    },
+    {
+      "name": "scout",
+      "role": "Researcher",
+      "native_profile": "workstation/codex/agents/scout.toml",
+      "sha256": "7e0d559a47f834539314bc0bea66a46e507f85728a943f6379d4d625e918a36c",
+      "gold": {
+        "agent_name": "scout",
+        "version": 2,
+        "identity_signature": "ca5899202954ee785f75b564ff6a5c5a",
+        "source_sha256": "e366fcdf648f5d8e6281f8c65a13caeb157d7ade1e9241dcd27cad6d38012988"
+      },
+      "source_version_id": 101,
+      "onesheet_available": true
+    }
+  ]
+}

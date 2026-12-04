@@ -1,0 +1,33 @@
+{
+  "template_only": true,
+  "not_required_for_native_codex": true,
+  "activation": "Requires a separately configured and authorized HTTP worker runtime. A TOML profile does not create an HTTP endpoint.",
+  "agent_card": {
+    "protocolVersion": "0.3.0",
+    "name": "data",
+    "description": "The data is what it is. Here’s what the retrieval path shows.",
+    "url": "${AUTHORIZED_WORKER_A2A_ENDPOINT}",
+    "version": "1.0.0",
+    "preferredTransport": "JSONRPC",
+    "capabilities": {
+      "streaming": false
+    },
+    "defaultInputModes": [
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "text/plain"
+    ],
+    "skills": [
+      {
+        "id": "data",
+        "name": "PostgreSQL Vector Systems Engineer & Factory DBA",
+        "description": "The data is what it is. Here’s what the retrieval path shows.",
+        "tags": [
+          "o-matic",
+          "data"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "omatic.workstation-profile/1",
+  "agent_name": "jake",
+  "gold": {
+    "agent_name": "jake",
+    "version": 2,
+    "identity_signature": "8755c1f939f17e74af83810fc10bc827",
+    "source_sha256": "766d6d43641dd9b0d24be8397bf86015f9a5838119d157bab0ca9abdbcc6fb52"
+  },
+  "profile_role": "worker",
+  "profile_state": "opt_in",
+  "runtime_host": "codex-workspace",
+  "runtime_agent_id": "jake",
+  "model_policy": "host_managed",
+  "delivery": "host_native",
+  "mcp_alias": "${EXISTING_MCP_ALIAS}",
+  "factory_connection": "${EXACT_GRANTED_CONNECTION}",
+  "workspace": "${WORKSPACE_ROOT}",
+  "required_tools": [
+    "startup",
+    "kernel_delegation_get",
+    "kernel_return"
+  ],
+  "require_same_kernel": true,
+  "return_change_id": null,
+  "activation": "Resolve target-factory gold and one-sheet IDs; admit under its live agreement; verify a real return before enabling.",
+  "http_endpoint": null
+}
