@@ -5,3 +5,9 @@ This preview provides a client-side preflight hook for the existing o-MATIC Serv
 Install `omatic-governance@o-matic-supply` from the o-MATIC Supply marketplace in Codex Desktop. The hook uses Python 3. Review and trust its definition in Codex if you want it to run. Keep the existing Server connection and OAuth setup. The hook applies to the exact tool names listed in [tool-names.json](hooks/tool-names.json).
 
 The preview describes the behavior of the candidate hook. Live factory acceptance is pending.
+
+## 3.1 factory checkpoints
+
+After a successful startup, Codex asks the agent to recall relevant factory memory. With a Server that advertises checkpoint support, Codex asks once per factory turn for a short handoff when the work produced a durable result, correction, or open commitment. The Server returns the canonical memory ID and reports whether the existing semantic index has embedded it. An older Server continues to support recall and does not activate automatic write-back.
+
+The adapter displays the sender role from a Server-returned, scope-checked delegation. A generic forwarded prompt does not establish the sender's role or individual identity.

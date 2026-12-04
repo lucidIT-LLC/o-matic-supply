@@ -10,6 +10,29 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__(?:o_matic_server|o-MATIC_Server|o-matic-server|codex_apps__o_matic_server_mcp)__(?:startup|kernel_delegation_get)$|^mcp__codex_apps__o_matic_server_mcp_(?:startup|kernel_delegation_get)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/checkpoint.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/checkpoint.py\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

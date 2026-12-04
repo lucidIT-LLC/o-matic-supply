@@ -1,6 +1,6 @@
 {
   "name": "omatic-governance",
-  "version": "1.0.1-candidate.7",
+  "version": "3.1.0",
   "hooks": "./hooks/hooks.json",
-  "description": "Optional Codex preview of a client-side preflight for the existing o-MATIC Server connection."
+  "description": "o-MATIC Server for Codex. Uses the existing pairing for Governance, Memory and A2A handoffs."
 }
