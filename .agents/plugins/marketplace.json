@@ -40,6 +40,22 @@
       "interface": {
         "displayName": "o-MATIC Gold Agents"
       }
+    },
+    {
+      "name": "omatic-governance",
+      "source": {
+        "source": "local",
+        "path": "./omatic-governance"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "description": "Codex preview of a client-side preflight for the existing o-MATIC Server connection.",
+      "interface": {
+        "displayName": "o-MATIC Governance"
+      }
     }
   ]
 }
