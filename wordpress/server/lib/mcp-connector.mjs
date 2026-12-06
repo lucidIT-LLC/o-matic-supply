@@ -48,59 +48,141 @@ function keychainError(message, status) {
   return error;
 }
 
+const SETUP_TOOLS = new Set(["configure", "status", "forget", "list_profiles", "activate_profile", "refresh_tools", "usage_guide"]);
+const SHARED_TOOL_BASE = "site_factory";
+const READ_TOOLS = {
+  // Exact names from the WordPress MCP Adapter. execute-ability is never read-only.
+  wordpress: new Set([
+    "mcp-adapter-discover-abilities", "mcp-adapter-get-ability-info",
+    "mcp_adapter_discover_abilities", "mcp_adapter_get_ability_info",
+    "mcp-adapter/discover-abilities", "mcp-adapter/get-ability-info",
+  ]),
+  elementor: new Set([
+    "emcp-tools-detect-elementor-version", "emcp-tools-list-widgets",
+    "emcp-tools-get-widget-schema", "emcp-tools-get-container-schema",
+    "emcp-tools-list-pages", "emcp-tools-get-page-structure",
+    "emcp-tools-get-element-settings", "emcp-tools-export-page",
+    "emcp-tools-list-templates", "emcp-tools-list-changes",
+  ]),
+};
+
 export function createConnectorServer(options) {
+  const shared = Array.isArray(options);
+  const runtimes = (shared ? options : [options]).map((entry) => createConnectorRuntime(entry, shared));
+  if (process.argv.includes("--self-test")) {
+    for (const runtime of runtimes) runtime.selfTest();
+    process.exit(0);
+  }
+  const pendingChanges = new Set();
+  const sharedTools = shared ? sharedBuiltinTools(runtimes.map(({ config }) => config.connectorName)) : [];
+  async function route(message) {
+    if (!shared) return runtimes[0].route(message);
+    if (message.id === undefined) return null;
+    if (message.method === "initialize") {
+      return { jsonrpc: "2.0", id: message.id, result: {
+        protocolVersion: message.params?.protocolVersion || DEFAULT_PROTOCOL_VERSION,
+        capabilities: { tools: { listChanged: true } },
+        serverInfo: { name: "o-matic-site-connectors", version: runtimes[0].config.version },
+        instructions: "WordPress and Elementor share site_factory setup. Activate a saved profile before using its site tools. Profiles are read-only unless the operator explicitly enabled writes.",
+      } };
+    }
+    if (message.method === "tools/list") {
+      const lists = await Promise.all(runtimes.map((runtime) => runtime.discoverForwardedTools()));
+      return { jsonrpc: "2.0", id: message.id, result: {
+        tools: [...sharedTools, ...lists.flatMap(({ tools }) => tools)],
+        _meta: { connectors: Object.fromEntries(runtimes.map(({ config }, index) => [config.connectorName, lists[index].meta])) },
+      } };
+    }
+    if (message.method === "tools/call") {
+      const name = message.params?.name;
+      const args = message.params?.arguments ?? {};
+      if (typeof name !== "string" || !isRecord(args)) return invalidToolCall(message.id, "A tool name and argument object are required.");
+      if (name.startsWith(`${SHARED_TOOL_BASE}_`)) {
+        const action = name.slice(SHARED_TOOL_BASE.length + 1);
+        if (!SETUP_TOOLS.has(action)) return invalidToolCall(message.id, "Unknown site setup tool.");
+        const runtime = runtimes.find(({ config }) => config.connectorName === args.connector);
+        if (!runtime) return invalidToolCall(message.id, "Choose the wordpress or elementor connector.");
+        const { connector, ...forwardedArgs } = args;
+        const result = await runtime.route({ ...message, params: {
+          name: `${runtime.config.toolBase}_${action}`, arguments: forwardedArgs,
+        } });
+        if (result && !result.error && !result.result?.isError && ["configure", "activate_profile", "forget", "refresh_tools"].includes(action)) {
+          pendingChanges.add(message.id);
+        }
+        return result;
+      }
+      const runtime = runtimes.find(({ config }) => name.startsWith(config.forwardPrefix));
+      if (runtime) return runtime.route(message);
+      return invalidToolCall(message.id, "Unknown site tool. Use the names returned by tools/list.");
+    }
+    return runtimes[0].route(message);  // ping, notifications, protocol refusal
+  }
+
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", async (line) => {
+    const raw = line.trim();
+    if (!raw) return;
+    let message;
+    try {
+      message = JSON.parse(raw);
+    } catch (error) {
+      writeJson({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error." } });
+      return;
+    }
+    try {
+      const response = await route(message);
+      if (response) writeJson(response);
+      if (pendingChanges.delete(message.id)) writeJson({ jsonrpc: "2.0", method: "notifications/tools/list_changed" });
+    } catch (error) {
+      if (message.id === undefined) return;
+      writeJson({ jsonrpc: "2.0", id: message.id ?? null, error: { code: -32603, message: safeErrorMessage(error) } });
+    }
+  });
+}
+
+function sharedBuiltinTools(connectorNames) {
+  return createBuiltinTools({
+    displayName: "Site Connector",
+    upstreamLabel: "WordPress or Elementor",
+    toolBase: SHARED_TOOL_BASE,
+    defaultMcpPath: "the connector's default",
+    factoryFileName: "<connector>-factory.json",
+    verifyMcpOnConfigure: true,
+  }).map((tool) => ({
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: {
+        connector: { type: "string", enum: connectorNames, description: "Which site connector this action targets." },
+        ...tool.inputSchema.properties,
+      },
+      required: ["connector", ...(tool.inputSchema.required || [])],
+    },
+  }));
+}
+
+function createConnectorRuntime(options, shared) {
   const config = normalizeOptions(options);
+  if (shared) config.toolBase = SHARED_TOOL_BASE;
   const requestTimeoutMs = parseTimeoutMs(envValue(config.env.timeoutMs), 15000);
   const toolCallsPerMinute = parsePositiveInteger(envValue(config.env.toolCallsPerMinute), DEFAULT_TOOL_CALLS_PER_MINUTE);
-  const responseBodyLimitBytes = parsePositiveInteger(
-    envValue(config.env.responseBodyLimitBytes),
-    DEFAULT_RESPONSE_BODY_LIMIT_BYTES
-  );
+  const responseBodyLimitBytes = parsePositiveInteger(envValue(config.env.responseBodyLimitBytes), DEFAULT_RESPONSE_BODY_LIMIT_BYTES);
   const upstreamProtocolVersion = envValue("MCP_PROTOCOL_VERSION") || DEFAULT_PROTOCOL_VERSION;
   const builtinTools = createBuiltinTools(config);
+  const initialName = envValue(config.env.profile);
   const state = {
     initialized: false,
     sessionId: "",
     upstreamInitializedKey: "",
     toolCache: null,
     toolCallTimes: [],
-    profile: envValue(config.env.profile) || DEFAULT_PROFILE,
+    profile: initialName ? cleanProfileName(initialName) : DEFAULT_PROFILE,
+    selected: initialName ? { name: cleanProfileName(initialName), configPath: null } : null,
     secretCache: new Map(),
     migrationNotes: new Map(),
   };
   const keychain = config.keychain || createMacKeychain();
-
-  if (process.argv.includes("--self-test")) {
-    runSelfTest(config, state);
-    process.exit(0);
-  }
-
-  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
-
-  rl.on("line", async (line) => {
-    const raw = line.trim();
-    if (!raw) return;
-
-    let message;
-    try {
-      message = JSON.parse(raw);
-    } catch (error) {
-      writeJson({ jsonrpc: "2.0", id: null, error: { code: -32700, message: `Parse error: ${error.message}` } });
-      return;
-    }
-
-    try {
-      const response = await route(message);
-      if (response) writeJson(response);
-    } catch (error) {
-      if (message.id === undefined) return;
-      writeJson({
-        jsonrpc: "2.0",
-        id: message.id ?? null,
-        error: { code: -32603, message: error.message || String(error) },
-      });
-    }
-  });
+  return { config, route, discoverForwardedTools, selfTest: () => runSelfTest(config, state) };
 
   async function route(message) {
     if (message.id === undefined && message.method !== "notifications/initialized") return null;
@@ -132,32 +214,43 @@ export function createConnectorServer(options) {
     };
   }
 
-  async function listTools(message) {
-    const tools = [...builtinTools];
+  async function discoverForwardedTools() {
     const active = loadActiveConfig({ allowMissing: true });
     const meta = {};
-
+    let tools = [];
     if (active.profile) {
       try {
-        const upstreamTools = await getUpstreamTools(active.profile);
-        tools.push(...upstreamTools);
+        const secret = secretFor(active.profile);
+        tools = maskCredential((await getUpstreamTools(active.profile)).filter((tool) =>
+          canUseSiteTool(active.profile, tool.name.slice(config.forwardPrefix.length))), secret, active.profile.username);
+        meta.status = "active";
+        meta.profile = active.name;
+        meta.readOnly = active.profile.allowWrites !== true;
       } catch (error) {
-        meta.upstream_error = error.message;
-        meta.configured_profile = redactProfile(active.profile);
+        meta.status = "discovery_failed";
+        meta.profile = active.name;
+        meta.reason = sanitizeProfileError(error, active.profile);
       }
     } else {
-      meta.status = "not_configured";
-      meta.next = `Call ${config.toolBase}_configure with site_url, username, and application_password_env.`;
+      meta.status = "inactive";
+      meta.next = `Use ${config.toolBase}_status, then explicitly activate a saved profile.`;
     }
+    return { tools, meta };
+  }
 
-    return {
-      jsonrpc: "2.0",
-      id: message.id,
-      result: {
-        tools,
-        ...(Object.keys(meta).length ? { _meta: meta } : {}),
-      },
-    };
+  async function listTools(message) {
+    const { tools, meta } = await discoverForwardedTools();
+    return { jsonrpc: "2.0", id: message.id, result: { tools: [...builtinTools, ...tools], _meta: meta } };
+  }
+
+  function canUseSiteTool(profile, name) {
+    return profile.allowWrites === true || Boolean(READ_TOOLS[config.connectorName]?.has(name));
+  }
+
+  function sanitizeProfileError(error, profile) {
+    let secret;
+    try { secret = secretFor(profile); } catch { /* The credential itself failed to resolve. */ }
+    return safeErrorMessage(maskCredential(error?.message, secret, profile.username));
   }
 
   async function callTool(message) {
@@ -185,19 +278,28 @@ export function createConnectorServer(options) {
       }
 
       const active = loadActiveConfig({ allowMissing: false });
-      await ensureUpstreamInitialized(active.profile);
-      const forwarded = await forwardToUpstreamMcp(active.profile, {
-        jsonrpc: "2.0",
-        id: message.id,
-        method: "tools/call",
-        params: {
-          ...message.params,
-          name: name.slice(config.forwardPrefix.length),
-        },
-      });
-      if (forwarded?.error) return toolErrorResult(message.id, safeErrorMessage(forwarded.error.message));
-      if (!forwarded?.result) return toolErrorResult(message.id, `${config.upstreamLabel} returned no tool result.`);
-      return forwarded;
+      const upstreamName = name.slice(config.forwardPrefix.length);
+      if (!canUseSiteTool(active.profile, upstreamName)) {
+        return toolErrorResult(message.id, "This profile is read-only. The operator must explicitly enable writes for this saved profile before running this operation.");
+      }
+      try {
+        const secret = secretFor(active.profile);
+        await ensureUpstreamInitialized(active.profile);
+        const forwarded = maskCredential(await forwardToUpstreamMcp(active.profile, {
+          jsonrpc: "2.0",
+          id: message.id,
+          method: "tools/call",
+          params: {
+            ...message.params,
+            name: upstreamName,
+          },
+        }), secret, active.profile.username);
+        if (forwarded?.error) return toolErrorResult(message.id, safeErrorMessage(forwarded.error.message));
+        if (!forwarded?.result) return toolErrorResult(message.id, `${config.upstreamLabel} returned no tool result.`);
+        return { ...forwarded, id: message.id };
+      } catch (error) {
+        return toolErrorResult(message.id, sanitizeProfileError(error, active.profile));
+      }
     } catch (error) {
       return toolErrorResult(message.id, safeErrorMessage(error));
     }
@@ -282,17 +384,19 @@ export function createConnectorServer(options) {
     file.profiles = file.profiles || {};
     file.profiles[profileName] = storedProfile({
       ...profile,
+      ...(existing?.allowWrites === true && sameWriteTarget(existing, profile) ? { allowWrites: true } : {}),
       createdAt: existing?.createdAt || now,
     });
     persistFactoryInfo(configPath, file);
     ensureFactoryInfoGitignore(configPath);
-    state.profile = profileName;
     resetUpstreamCache();
 
     return JSON.stringify(
       {
         ok: true,
         saved: true,
+        active: state.selected?.name === profileName
+          && (state.selected.configPath || resolveConfigPath()) === configPath,
         configPath,
         profile: profileName,
         verify,
@@ -309,12 +413,14 @@ export function createConnectorServer(options) {
 
   async function statusProfile(args) {
     const profileName = cleanProfileName(args.profile || state.profile);
-    const configPath = resolveConfigPath(args.factory_root);
+    const configPath = selectedConfigPath(args.factory_root);
     const file = loadFactoryInfo(configPath);
-    const env = envProfile();
+    const env = args.profile ? null : envProfile();
     const profile = env || file.profiles?.[profileName];
     const source = env ? "environment" : "factory_info";
     const storedProfiles = Object.keys(file.profiles || {}).sort();
+    const activeProfile = env ? "environment" : state.selected && (state.selected.configPath || resolveConfigPath()) === configPath
+      && Object.hasOwn(file.profiles || {}, state.selected.name) ? state.selected.name : null;
     let credentialError = null;
     let secret = null;
     if (profile) {
@@ -333,8 +439,12 @@ export function createConnectorServer(options) {
       ready,
       profileStatus,
       storedProfiles,
+      activeProfile,
+      readOnly: profile ? profile.allowWrites !== true : null,
       ...(profileStatus === "selection_required" ? {
         next: `Pass profile to ${config.toolBase}_status to inspect a stored profile, or use ${config.toolBase}_activate_profile to select it.`,
+      } : profileStatus === "not_configured" ? {
+        next: `No ${config.displayName} profile exists. Configure one with ${config.toolBase}_configure.`,
       } : {}),
       source: profile ? source : null,
       configPath,
@@ -374,6 +484,10 @@ export function createConnectorServer(options) {
     if (existed) {
       delete file.profiles[profileName];
       persistFactoryInfo(configPath, file);
+      if (state.selected?.name === profileName && selectedConfigPath() === configPath) {
+        state.selected = null;
+        state.profile = DEFAULT_PROFILE;
+      }
     }
     resetUpstreamCache();
     // The Keychain item is left in place on purpose: another project's profile
@@ -404,9 +518,15 @@ export function createConnectorServer(options) {
     const file = loadFactoryInfo(configPath);
     const profile = file.profiles?.[profileName];
     if (!profile) throw new Error(`${config.displayName} profile "${profileName}" was not found at ${configPath}.`);
+    requiredProfile(profile);
+    secretFor(profile);
     state.profile = profileName;
+    state.selected = { name: profileName, configPath };
     resetUpstreamCache();
-    return JSON.stringify({ ok: true, activeProfile: state.profile, configPath, connection: redactProfile(profile) }, null, 2);
+    return JSON.stringify({
+      ok: true, activeProfile: state.profile, configPath, readOnly: profile.allowWrites !== true,
+      connection: redactProfile(profile),
+    }, null, 2);
   }
 
   async function refreshTools(args) {
@@ -416,7 +536,12 @@ export function createConnectorServer(options) {
     const file = loadFactoryInfo(configPath);
     const profile = env || file.profiles?.[profileName];
     if (!profile) throw new Error(`${config.displayName} profile "${profileName}" was not found at ${configPath}.`);
-    const mcp = await verifyMcpSurface(profile);
+    let mcp;
+    try {
+      mcp = maskCredential(await verifyMcpSurface(profile), secretFor(profile), profile.username);
+    } catch (error) {
+      throw new Error(sanitizeProfileError(error, profile));
+    }
     if (mcp.requiredCapabilitiesMissing.length) {
       throw new Error(
         `${config.upstreamLabel} is reachable, but required capabilities are missing: ${mcp.requiredCapabilitiesMissing.join(", ")}.`
@@ -433,7 +558,6 @@ export function createConnectorServer(options) {
       });
       persistFactoryInfo(configPath, file);
     }
-    state.profile = profileName;
     resetUpstreamCache();
     return JSON.stringify(
       {
@@ -449,8 +573,17 @@ export function createConnectorServer(options) {
   }
 
   function usageGuide(args) {
+    if (args.detail !== true && args.include_profile !== true) {
+      return JSON.stringify({
+        connector: config.connectorName,
+        prefix: config.forwardPrefix,
+        setup: `Use ${config.toolBase}_status to find profiles, then ${config.toolBase}_activate_profile to open one. Re-read tools/list if needed.`,
+        writePolicy: "Read-only unless the operator enabled writes on this saved profile. Never send secret values.",
+        detail: "Pass detail: true for the full guide and redacted profile status.",
+      });
+    }
     const includeStoredProfile = args.include_profile !== false;
-    const configPath = resolveConfigPath(args.factory_root);
+    const configPath = selectedConfigPath(args.factory_root);
     const file = loadFactoryInfo(configPath);
     const profileName = cleanProfileName(args.profile || state.profile);
     const profile = includeStoredProfile ? file.profiles?.[profileName] : null;
@@ -474,19 +607,19 @@ export function createConnectorServer(options) {
     );
   }
 
+  function selectedConfigPath(factoryRoot) {
+    return !factoryRoot && state.selected?.configPath ? state.selected.configPath : resolveConfigPath(factoryRoot);
+  }
+
   function loadActiveConfig({ allowMissing }) {
     const env = envProfile();
-    if (env) return { profile: env, source: "environment" };
-
-    const configPath = resolveConfigPath();
-    const file = loadFactoryInfo(configPath);
-    const profile = file.profiles?.[state.profile] || file.profiles?.[DEFAULT_PROFILE];
+    if (env) return { profile: env, source: "environment", name: "environment" };
+    const selected = state.selected;
+    const profile = selected && loadFactoryInfo(selectedConfigPath()).profiles?.[selected.name];
     if (!profile && !allowMissing) {
-      throw new Error(
-        `${config.displayName} is not configured. Call ${config.toolBase}_configure or set ${config.env.siteUrl}, ${config.env.username}, and ${config.env.appPassword}. Looked at ${configPath}.`
-      );
+      throw new Error(`No active ${config.displayName} profile. Use ${config.toolBase}_activate_profile to select an existing profile.`);
     }
-    return { profile, source: profile ? "factory_info" : null };
+    return { profile, source: profile ? "factory_info" : null, name: profile ? selected.name : null };
   }
 
   function envProfile() {
@@ -1020,6 +1153,7 @@ export function createConnectorServer(options) {
       credential: describeCredential(profile),
       mcpPath: profile.mcpPath || config.defaultMcpPath,
       restApiRoot: profile.restApiRoot || null,
+      readOnly: profile.allowWrites !== true,
       wordpressVersion: profile.wordpressVersion || null,
       lastVerifiedAt: profile.lastVerifiedAt || null,
       mcp: profile.mcp ? summarizeStoredMcp(profile.mcp) : null,
@@ -1202,9 +1336,9 @@ function createBuiltinTools(config) {
         properties: {
           profile: { type: "string", description: `Profile name. Default: ${DEFAULT_PROFILE}` },
           factory_root: { type: "string", description: `Project root containing .omatic/${config.factoryFileName}.` },
-          include_profile: {
+          detail: {
             type: "boolean",
-            description: "Include redacted stored profile and MCP capability summary when available. Default: true.",
+            description: "Include the full guide and redacted profile details. Default: false.",
           },
         },
       },
@@ -1242,9 +1376,7 @@ function connectorInstructions(config) {
   const guideTool = `${config.toolBase}_usage_guide`;
   return [
     config.instructions,
-    `Before choosing forwarded ${config.upstreamLabel} tools, call ${guideTool} and read the current capability summary.`,
-    `Forwarded upstream tools are namespaced with ${config.forwardPrefix}; do not call unprefixed upstream tool names through this connector.`,
-    `Use ${config.toolBase}_status with verify_mcp=true when tool availability matters for the task.`,
+    `Activate a saved profile to see ${config.forwardPrefix} tools. Read-only by default. Use ${guideTool} only when you need guidance.`,
   ].join("\n");
 }
 
@@ -1514,6 +1646,12 @@ function requiredString(value, name) {
   const clean = String(value || "").trim();
   if (!clean) throw new Error(`${name} is required.`);
   return clean;
+}
+
+function sameWriteTarget(before, after) {
+  return before.siteUrl === after.siteUrl && before.username === after.username
+    && before.mcpPath === after.mcpPath && (before.restApiRoot || null) === (after.restApiRoot || null)
+    && JSON.stringify(before.credential) === JSON.stringify(after.credential);
 }
 
 function requireCredentialFreeUrl(value) {

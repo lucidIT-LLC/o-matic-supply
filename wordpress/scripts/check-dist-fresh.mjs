@@ -8,7 +8,7 @@
 // bundle that did not contain it. Nothing failed: the stale bundle started and
 // served tools.
 //
-// This rebuilds both bundles into a temp dir with the same esbuild options as
+// This rebuilds all bundles into a temp dir with the same esbuild options as
 // `npm run build` and fails when either committed bundle differs byte for byte.
 // Fix a failure with `npm run build`, then commit dist/.
 import { spawnSync } from "node:child_process";
@@ -27,6 +27,7 @@ if (!existsSync(esbuild)) {
 const bundles = [
   ["server/index.mjs", "dist/index.mjs"],
   ["server/elementor.mjs", "dist/elementor.mjs"],
+  ["server/factory.mjs", "dist/factory.mjs"],
 ];
 const out = mkdtempSync(join(tmpdir(), "omatic-wpf-dist-"));
 let failures = 0;

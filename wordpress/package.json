@@ -9,8 +9,8 @@
     "o-matic-elementor-connector": "./dist/elementor.mjs"
   },
   "scripts": {
-    "check": "node --check server/index.mjs && node --check server/elementor.mjs && node --check server/lib/mcp-connector.mjs && node --check scripts/smoke-mcp.mjs && node --check scripts/sync-bundled-skills.mjs && node server/index.mjs --self-test && node server/elementor.mjs --self-test && node scripts/smoke-mcp.mjs && node --check scripts/test-credentials.mjs && node scripts/test-credentials.mjs && node scripts/check-dist-fresh.mjs",
-    "build": "esbuild server/index.mjs --bundle --minify --platform=node --format=esm --outfile=dist/index.mjs && esbuild server/elementor.mjs --bundle --minify --platform=node --format=esm --outfile=dist/elementor.mjs",
+    "check": "node --check server/index.mjs && node --check server/elementor.mjs && node --check server/factory.mjs && node --check server/lib/mcp-connector.mjs && node --check scripts/smoke-mcp.mjs && node --check scripts/sync-bundled-skills.mjs && node server/index.mjs --self-test && node server/elementor.mjs --self-test && node server/factory.mjs --self-test && node scripts/smoke-mcp.mjs && node scripts/test-site-factory.mjs && node --check scripts/test-credentials.mjs && node scripts/test-credentials.mjs && node scripts/check-dist-fresh.mjs",
+    "build": "esbuild server/index.mjs --bundle --minify --platform=node --format=esm --outfile=dist/index.mjs && esbuild server/elementor.mjs --bundle --minify --platform=node --format=esm --outfile=dist/elementor.mjs && esbuild server/factory.mjs --bundle --minify --platform=node --format=esm --outfile=dist/factory.mjs",
     "postinstall": "npm run build",
     "skills:sync": "node scripts/sync-bundled-skills.mjs",
     "skills:check": "node scripts/sync-bundled-skills.mjs --check",

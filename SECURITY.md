@@ -44,7 +44,10 @@ verification against a remote host, treat it as a defect and report it.
 ## Blast radius, stated plainly
 
 These connectors can create, modify and delete site content. That is their job.
-Scope them accordingly:
+The connector defaults to read-only. A site operation that is not a known read
+requires the operator’s `"allowWrites": true` flag on that specific saved
+profile and remains subject to the upstream account’s permissions. Scope
+write-enabled profiles accordingly:
 
 - Point them at a **staging site** first.
 - Give the Application Password an account that cannot administer users or plugins

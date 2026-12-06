@@ -26,12 +26,12 @@ writeFileSync(
             ok: true,
             endpoint: "https://example.com/wp-json/mcp/mcp-adapter-default-server",
             toolCount: 1,
-            toolNames: ["example_tool"],
+            toolNames: ["mcp-adapter-discover-abilities"],
             capabilityGroups: [],
             requiredCapabilitiesMissing: [],
             tools: [
               {
-                name: "example_tool",
+                name: "mcp-adapter-discover-abilities",
                 description: "Example cached tool",
                 inputSchema: { type: "object", properties: {} },
               },
@@ -48,12 +48,12 @@ writeFileSync(
             ok: true,
             endpoint: "https://client-a.example/wp-json/mcp/mcp-adapter-default-server",
             toolCount: 1,
-            toolNames: ["client_tool"],
+            toolNames: ["mcp-adapter-get-ability-info"],
             capabilityGroups: [],
             requiredCapabilitiesMissing: [],
             tools: [
               {
-                name: "client_tool",
+                name: "mcp-adapter-get-ability-info",
                 description: "Client cached tool",
                 inputSchema: { type: "object", properties: {} },
               },
@@ -117,7 +117,7 @@ try {
   assert(!Object.hasOwn(configureSchema.properties, "application_password"), "raw secret argument must not be advertised");
   assert(configureSchema.properties.application_password_env && configureSchema.properties.application_password_keychain,
     "configure schema must expose only supported secret reference types");
-  assert(names.includes("wp__example_tool"), "cached forwarded tool missing");
+  assert(names.includes("wp__mcp-adapter-discover-abilities"), "cached forwarded tool missing");
   const builtinTools = listed.result?.tools?.filter((tool) => tool.name.startsWith("wordpress_factory_")) || [];
   assert(builtinTools.length === 7, "expected all seven builtin WordPress connector tools");
   for (const tool of builtinTools) {
@@ -139,8 +139,8 @@ try {
   send({ jsonrpc: "2.0", id: 4, method: "tools/list", params: {} });
   const clientListed = await waitForId(4);
   const clientNames = clientListed.result?.tools?.map((tool) => tool.name) || [];
-  assert(clientNames.includes("wp__client_tool"), "activated profile cached tool missing");
-  assert(!clientNames.includes("wp__example_tool"), "previous profile cached tool leaked after activation");
+  assert(clientNames.includes("wp__mcp-adapter-get-ability-info"), "activated profile cached tool missing");
+  assert(!clientNames.includes("wp__mcp-adapter-discover-abilities"), "previous profile cached tool leaked after activation");
 
   send({
     jsonrpc: "2.0",
