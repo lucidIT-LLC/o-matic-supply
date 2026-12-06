@@ -3,6 +3,7 @@
 // value: an env var name, or a macOS Keychain item. Nothing here touches the real
 // Keychain: the connector runs through scripts/fixtures/mock-keychain-connector.mjs.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -12,10 +13,11 @@ import { createMacKeychain } from "../server/lib/mcp-connector.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const harness = join(repoRoot, "scripts", "fixtures", "mock-keychain-connector.mjs");
-const SECRET_ENV = "Zq7T envsecret 9Kx1 abcd efgh ijkl";
-const SECRET_RAW = "Rw4P rawsecret 2Lm8 abcd efgh ijkl";
-const SECRET_LEGACY_A = "La1A legacysecret AAAA bbbb cccc dddd";
-const SECRET_LEGACY_B = "Lb2B legacysecret BBBB cccc dddd eeee";
+const fixtureSecret = () => Array.from({ length: 6 }, () => randomBytes(2).toString("hex")).join(" ");
+const SECRET_ENV = fixtureSecret();
+const SECRET_RAW = fixtureSecret();
+const SECRET_LEGACY_A = fixtureSecret();
+const SECRET_LEGACY_B = fixtureSecret();
 let passed = 0;
 
 function assert(condition, message) {
@@ -168,9 +170,10 @@ function hasPasswordKey(file) {
     const statusRun = await runConnector(project, [["wordpress_factory_status", {}]], { extraEnv: { CLIENT_APP_PASSWORD: SECRET_ENV } });
     const status = payload(statusRun.results[0]);
     assert(status.ready === true, `status(env) must be ready: ${text(statusRun.results[0])}`);
-    assert(status.connection.credential.storedIn === "environment" && status.connection.credential.env === "CLIENT_APP_PASSWORD", "status must show the env var name");
+    assert(status.connection.credential.storedIn === "environment" && status.connection.credential.set === true, "status must identify the credential type and availability");
     for (const r of [run, statusRun]) {
       assert(!r.stdout.includes(SECRET_ENV) && !r.stderr.includes(SECRET_ENV), "the env secret appeared in connector output");
+      assert(!r.stdout.includes("CLIENT_APP_PASSWORD") && !r.stderr.includes("CLIENT_APP_PASSWORD"), "the profile reference appeared in connector output");
     }
     passed += 1;
   } finally {

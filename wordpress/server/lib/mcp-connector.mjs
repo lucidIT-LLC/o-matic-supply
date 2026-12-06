@@ -401,7 +401,7 @@ function createConnectorRuntime(options, shared) {
         profile: profileName,
         verify,
         verifyMcp,
-        passwordSource: credential.source === "env" ? `env:${credential.env}` : credential.source,
+        passwordSource: credential.source === "env" ? "environment" : credential.source,
         secretWrittenToFile: false,
         connection: redactProfile(file.profiles[profileName]),
         ...migrationReport(configPath),
@@ -701,14 +701,14 @@ function createConnectorRuntime(options, shared) {
     if (ref.source === "env") {
       const value = envValue(ref.env);
       if (!value) {
-        throw new Error(`Application Password environment variable "${ref.env}" is not set in this connector's environment.${envOnlyHint()}`);
+        throw new Error(`The profile's Application Password environment reference is not set in this connector's environment.${envOnlyHint()}`);
       }
       return value;
     }
     if (ref.source === "keychain") {
       if (!keychain.available) {
         throw new Error(
-          `This profile's Application Password is in a macOS Keychain item (service "${ref.service}", account "${ref.account}"), but this host (platform ${keychain.platform}) has no Keychain; only environment variables resolve here. Reconfigure with application_password_env.`
+          `This profile uses a macOS Keychain reference, but this host (platform ${keychain.platform}) has no Keychain; only environment variables resolve here. Reconfigure with application_password_env.`
         );
       }
       const key = refKey(ref);
@@ -719,16 +719,16 @@ function createConnectorRuntime(options, shared) {
       } catch (error) {
         if (error.keychainStatus === KEYCHAIN_ITEM_NOT_FOUND) {
           throw new Error(
-            `Keychain item not found: service "${ref.service}", account "${ref.account}". Provision that item outside the connector, or configure with application_password_env.`
+            `The profile's Keychain item was not found. Provision that item outside the connector, or configure with application_password_env.`
           );
         }
-        throw new Error(`Keychain read failed for service "${ref.service}", account "${ref.account}" (${error.message}). Is the login keychain unlocked?`);
+        throw new Error(`The profile's Keychain item could not be read. Is the login keychain unlocked?`);
       }
-      if (!value) throw new Error(`Keychain item for service "${ref.service}", account "${ref.account}" is empty.`);
+      if (!value) throw new Error(`The profile's Keychain item is empty.`);
       state.secretCache.set(key, value);
       return value;
     }
-    throw new Error(`Unknown credential source "${String(ref.source)}" in ${config.displayName} profile.`);
+    throw new Error(`Unknown credential source in ${config.displayName} profile.`);
   }
 
   function hasRequiredProfile(profile) {
@@ -822,8 +822,8 @@ function createConnectorRuntime(options, shared) {
 
   function describeCredential(profile) {
     const ref = profile?.credential;
-    if (ref?.source === "env") return { storedIn: "environment", env: ref.env, set: Boolean(envValue(ref.env)) };
-    if (ref?.source === "keychain") return { storedIn: "macos_keychain", service: ref.service, account: ref.account };
+    if (ref?.source === "env") return { storedIn: "environment", set: Boolean(envValue(ref.env)) };
+    if (ref?.source === "keychain") return { storedIn: "macos_keychain" };
     if (profile?.applicationPassword) return { storedIn: "factory_file_plaintext", migrationPending: true };
     return { storedIn: null };
   }
