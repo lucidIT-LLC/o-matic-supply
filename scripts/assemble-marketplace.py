@@ -43,7 +43,8 @@ def assemble(destination):
         output.mkdir()
         catalog_by_path = {path: read_json(ROOT, path) for path in CATALOGS}
         public_plugins = {entry["name"] for catalog in catalog_by_path.values() for entry in catalog["plugins"]}
-        for name in sorted(public_plugins):
+        # Include Core Crew for explicit local use without registering it in a catalog.
+        for name in sorted(public_plugins | {"omatic-core-crew"}):
             shutil.copytree(ROOT / name, output / name, symlinks=True,
                             ignore=shutil.ignore_patterns("__pycache__", "node_modules", ".DS_Store"))
         if "wordpress" in public_plugins:
