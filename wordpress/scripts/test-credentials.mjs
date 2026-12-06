@@ -334,10 +334,9 @@ function hasPasswordKey(file) {
     const run = await runConnector(project, [["wordpress_factory_status", {}]]);
     const status = payload(run.results[0]);
     assert(status.ready === false, "a profile whose Keychain item is gone must not be ready");
-    assert(
-      /Keychain item not found: service "o-matic\.wordpress-connector", account "default\/admin@example\.com"/.test(status.credentialError || ""),
-      `missing Keychain item error must name the item: ${text(run.results[0])}`
-    );
+    assert(/Keychain item was not found/.test(status.credentialError || ""), "missing item error must name the setup problem");
+    assert(!run.stdout.includes("default/admin@example.com") && !run.stderr.includes("default/admin@example.com"),
+      "missing item error must not reveal the scoped Keychain reference");
     passed += 1;
   } finally {
     rmSync(project.root, { recursive: true, force: true });
