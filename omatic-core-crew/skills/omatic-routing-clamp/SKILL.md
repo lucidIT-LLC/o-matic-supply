@@ -21,13 +21,15 @@ Run the check **before** you start work that belongs to a lane, whenever:
 - someone says a delegation exists but you have not seen the `kernel_delegate`
   result (its `delegation_id`, `target_role`, `kernel_session_id`).
 
-Resident core work in your own lane (Probot orchestrating, Fred on files, Data
+Resident core work in your own lane (Probot orchestrating, Data
 on the database) is not specialist work and passes.
 
 ## How
 
-1. Take a fresh `startup` reading with the conversation's `conversation_key`.
-   Stop if `state` is not READY.
+1. Use the current measured status and conversation context as described in
+   [shared factory doctrine](../omatic-factory-doctrine/DOCTRINE.md). Require
+   READY and a live kernel for delegation; that does not prohibit the
+   Server's authorized DEGRADED reads.
 2. Get the roster with one read-only call and save the result as JSON:
    `factory_query(connection=..., sql="SELECT agent_name, status FROM factory.agent_state")`.
    `active` and `opt_in` are live roster states; `opt_in` is a non-core roster

@@ -6,5 +6,7 @@
   "homepage": "https://o-matic.ai",
   "repository": "https://github.com/lucidIT-LLC/o-matic-supply",
   "license": "BUSL-1.1",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp.json",
   "keywords": ["o-matic", "mcp", "factory", "oauth", "sso"]
 }

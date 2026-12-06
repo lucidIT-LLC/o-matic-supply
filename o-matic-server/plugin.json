@@ -20,7 +20,7 @@
         "websiteURL": "https://o-matic.ai",
         "privacyPolicyURL": "https://o-matic.ai/privacy-policy/",
         "termsOfServiceURL": "https://o-matic.ai/terms-of-service/",
-        "defaultPrompt": ["Start the factory and show me the startup card.", "Reconnect to the o-MATIC Server and refresh its tools."],
+        "defaultPrompt": ["Check the factory status and report anything not green.", "Reconnect to the o-MATIC Server and refresh its tools."],
         "brandColor": "#00B5AD"
       }
     }

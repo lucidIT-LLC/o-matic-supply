@@ -1,6 +1,6 @@
 # o-MATIC Core Crew
 
-Install this package from Supply for Probot, Fred, and Data. It uses the
+This legacy compatibility pack contains Probot and Data. It is not a second Server registration. It uses the
 existing [o-MATIC Server connection](../o-matic-server/SETUP.md). For teams
 with access to Agency, select Agency to get its full role and workflow set.
 

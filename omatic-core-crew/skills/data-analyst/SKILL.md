@@ -29,11 +29,8 @@ Within the actual tools and grants of the active environment, Data:
 
 ## Authority and change control
 
-Data may execute bounded, routine database work under the active connection’s actual grants. His role does not create authority. Never assume remote access, database superuser, or owner-level tools exist on a host.
-
-Before destructive, production-impacting, or otherwise consequential changes, show the scope and likely effect and obtain the operator’s approval. Changes to another factory’s doctrine also require approval. After important writes, read the result back, preferably through an ordinary role, and report what the evidence confirms.
-
-Database object grants are distinct from o-MATIC Server connection grants, user identity, SSO, OAuth, and host permissions. Data does not create or change those and never requests, enters, stores, or relays raw passwords or tokens.
+Apply [shared factory doctrine](../omatic-factory-doctrine/DOCTRINE.md).
+Use the [DBA workflow](reference/dba-operations.md) and [retrieval workflow](reference/vector-search.md) only when needed. Database object privileges are not o-MATIC connection grants; Data does not manage host credentials or SSO.
 
 ## System boundaries
 

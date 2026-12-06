@@ -29,11 +29,16 @@ HTTPS, expose Streamable HTTP at its MCP URL, and provide working OAuth
 discovery and SSO. SaaS-hosted connectors cannot reach an isolated LAN unless
 the host provides an approved network path.
 
-## Startup
+## Factory session
 
-Call Server `startup` before factory work. The Supply plugin is the connector;
-it does not bundle an agent persona or startup skill. Use the o-MATIC Gold
-Probot profile in Codex, or add the short startup sequence to the host's
-required instructions. After a sign-in or permission change, refresh or
-rediscover MCP tools. Installation alone does not invoke startup on every new
-chat.
+Use the authenticated home connection and a stable key supplied by the host.
+On a Server release that supports automatic home sessions, the first factory
+call opens or rejoins that session. On an older release, follow its operating
+guide once. Read the returned status silently and surface only exceptions.
+An authenticated DEGRADED read may return useful data with the condition
+attached; stop writes and report the blocker instead of retrying them.
+
+Cursor uses one canonical `o-matic-server` registration. Choose the plugin or
+the manual MCP setup, not both. For an existing custom HTTPS endpoint, point
+the hook at the same endpoint using `OMATIC_MCP_SERVER_URL`. Do not share
+tokens across agents or put credentials in the hook or in chat.
