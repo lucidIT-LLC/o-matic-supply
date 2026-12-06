@@ -46,7 +46,7 @@ writeFileSync(wordpressFile, JSON.stringify({ profiles: {
 } }));
 let stderr = "";
 const child = spawn(process.execPath, [factoryEntry], {
-  env: { PATH: process.env.PATH, HOME: root, OMATIC_PROJECT_ROOT: root, FIXTURE_SITE_CREDENTIAL: "fixture-only" },
+  env: { PATH: process.env.PATH, HOME: root, OMATIC_PROJECT_ROOT: root, FIXTURE_SITE_CREDENTIAL: "fixture-only", FIXTURE_NEW_CREDENTIAL: "fixture-replacement" },
   stdio: ["pipe", "pipe", "pipe"],
 });
 child.stderr.on("data", (chunk) => { stderr += chunk; });
@@ -121,6 +121,13 @@ try {
   assert.equal(approved.readOnly, false);
   assert(names(await request("tools/list")).includes(`wp__${executor}`));
   assert.equal(rejected(await call(`wp__${executor}`, { ability_name: "fixture-write" })), false);
+  assert.equal(requests.filter((req) => req.name === executor).length, 1);
+  const replaced = body(await setup("configure", "wordpress", {
+    profile: "approved", site_url: site, username: "fixture", mcp_path: "/fixture/wordpress",
+    application_password_env: "FIXTURE_NEW_CREDENTIAL", verify: false, verify_mcp: false,
+  }));
+  assert.equal(replaced.connection.readOnly, true, "replacing the credential must invalidate the prior write flag");
+  assert(rejected(await call(`wp__${executor}`)));
   assert.equal(requests.filter((req) => req.name === executor).length, 1);
   await setup("activate_profile", "wordpress", { profile: "default" });
   assert(rejected(await call(`wp__${executor}`)), "stale cached write tools must still refuse on a read-only profile");
