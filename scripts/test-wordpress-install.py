@@ -30,10 +30,20 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def run(shape, root_var, plugin, project, home, node, no_runtime=False):
+def run(shape, root_var, plugin, project, home, node, version, no_runtime=False):
     assert list(shape) == [IDENTITY], f"{root_var} must declare exactly one canonical server"
     server = shape[IDENTITY]
-    assert server["args"] == [f"${{{root_var}}}/bin/omatic-wp-launch.sh", "dist/factory.mjs", "factory"]
+    if root_var == "CODEX_HOME":
+        expected = f"plugins/cache/o-matic-supply/wordpress/{version}/bin/omatic-wp-launch.sh"
+        installed = home / expected.removesuffix("/bin/omatic-wp-launch.sh")
+        if not installed.exists():
+            installed.parent.mkdir(parents=True)
+            shutil.copytree(plugin, installed)
+        cwd = home  # matched native Codex app-server subprocess cwd
+    else:
+        expected = f"${{{root_var}}}/bin/omatic-wp-launch.sh"
+        cwd = project
+    assert server["args"] == [expected, "dist/factory.mjs", "factory"]
     assert server["command"] == "/bin/sh"
     roots = {root_var: str(plugin), "CLAUDE_PROJECT_DIR": str(project)}
 
@@ -51,7 +61,7 @@ def run(shape, root_var, plugin, project, home, node, no_runtime=False):
         env["OMATIC_FORCE_NO_RUNTIME"] = "1"
     env.update({key: expand(value) for key, value in server["env"].items()})
     command = [expand(server["command"]), *map(expand, server["args"])]
-    return subprocess.run(command, cwd=project, env=env, input=REQUESTS,
+    return subprocess.run(command, cwd=cwd, env=env, input=REQUESTS,
                           text=True, capture_output=True, timeout=15)
 
 
@@ -83,7 +93,7 @@ def main():
         claude = read(plugin / ".claude-plugin/plugin.json")
         assert all(document["name"] == "wordpress" for document in (codex, cursor, claude))
         entries = {
-            "PLUGIN_ROOT": read(plugin / codex["mcpServers"]),
+            "CODEX_HOME": read(plugin / codex["mcpServers"]),
             "CURSOR_PLUGIN_ROOT": read(plugin / cursor["mcpServers"])["mcpServers"],
             "CLAUDE_PLUGIN_ROOT": claude["mcpServers"],
         }
@@ -92,7 +102,7 @@ def main():
             home = base / f"empty home {index}"
             project.mkdir()
             home.mkdir()
-            completed = run(shape, root_var, plugin, project, home, node)
+            completed = run(shape, root_var, plugin, project, home, node, codex["version"])
             # Never print raw child environment, MCP payloads, or stderr.
             assert completed.returncode == 0, f"{root_var} packaged startup failed"
             replies = {reply.get("id"): reply for reply in map(json.loads, completed.stdout.splitlines())}
@@ -101,7 +111,8 @@ def main():
             assert 1 <= len(tools) <= 8 and "site_factory_status" in tools, f"{root_var} setup not exposed"
             assert all(tool.startswith("site_factory_") for tool in tools), f"{root_var} exposed site tools"
             print(f"PASS {root_var}: one complete stdio server, {len(tools)} shared setup tools, no site tools")
-        fallback = run(entries["PLUGIN_ROOT"], "PLUGIN_ROOT", plugin, project, home, node, no_runtime=True)
+        fallback = run(entries["CLAUDE_PLUGIN_ROOT"], "CLAUDE_PLUGIN_ROOT", plugin, project, home, node,
+                       codex["version"], no_runtime=True)
         assert fallback.returncode == 0
         fallback_replies = {reply.get("id"): reply for reply in map(json.loads, fallback.stdout.splitlines())}
         assert [t["name"] for t in fallback_replies[2]["result"]["tools"]] == ["omatic_wp_runtime_status"]
@@ -114,7 +125,8 @@ def main():
             assert "dist/factory.mjs" in str(error)
         else:
             raise AssertionError("marketplace packaging accepted a missing runtime")
-        missing = run(entries["PLUGIN_ROOT"], "PLUGIN_ROOT", plugin, project, home, node, no_runtime=True)
+        missing = run(entries["CLAUDE_PLUGIN_ROOT"], "CLAUDE_PLUGIN_ROOT", plugin, project, home, node,
+                      codex["version"], no_runtime=True)
         assert missing.returncode == 78 and not missing.stdout, "incomplete package registered tools"
         assert "bundle is missing" in missing.stderr and "wordpress@o-matic-supply" in missing.stderr
         print("PASS incomplete package: assembly refusal and no tools even without Node")

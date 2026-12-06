@@ -2,7 +2,7 @@
   "o-matic-site-factory": {
     "command": "/bin/sh",
     "args": [
-      "${PLUGIN_ROOT}/bin/omatic-wp-launch.sh",
+      "plugins/cache/o-matic-supply/wordpress/1.4.2/bin/omatic-wp-launch.sh",
       "dist/factory.mjs",
       "factory"
     ],

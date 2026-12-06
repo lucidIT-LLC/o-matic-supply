@@ -5,9 +5,14 @@ and registers one local MCP server for both WordPress and Elementor. The plugin
 ships the server and its dependencies. Node.js 18 or later must already be
 available to the launcher; there is no `npm install` or build step.
 
-The Codex manifest points to the package's `.mcp.json`, which launches the
-bundled server using Codex's [local plugin root](https://developers.openai.com/plugins/deploy/desktop-only).
-The host or project profile supplies any site configuration separately.
+Codex starts this package's compatibility `.mcp.json` subprocess in its
+Codex home, so the launcher path is relative to the exact installed package.
+The compatibility file cannot use the plugin-root substitution documented for
+[portable plugins](https://developers.openai.com/plugins/deploy/desktop-only):
+the tested Codex runtime passes that placeholder through literally. The
+package check keeps the launcher path pinned to the manifest version; update
+both when cutting a new version. The host or project profile supplies site
+configuration separately.
 
 If the host reports that plugin files are missing, remove the broken legacy
 standalone registration in the host's settings, then install the named Supply
