@@ -66,7 +66,7 @@ def main():
             assembler.assemble(assembled)
         else:
             shutil.copytree(source, assembled, symlinks=True)
-        plugin = assembled / "wordpress"
+        plugin = (assembled / "wordpress").resolve()
         assembler.require_website_payload(plugin)
         assert not (plugin / "node_modules").exists()
         for catalog in assembler.CATALOGS:
