@@ -1,18 +1,18 @@
 # Elementor connector (Cursor method card)
 
-Equipment, not staff. This card is the condensed Cursor method for the **Elementor** MCP connector inside `wordpress@o-matic-supply`. Elementor is **not** a separate marketplace plugin — it is the second stdio server in `wordpress`.
+Equipment, not staff. This card is the condensed Cursor method for the **Elementor** MCP connector inside `wordpress@o-matic-supply`. Elementor uses the same stdio server and shared setup tools as WordPress.
 
 ## What it is
 
-- MCP server id: `o-matic-elementor-connector`
-- Bundle: `dist/elementor.mjs` (launched via `bin/omatic-wp-launch.sh`)
+- Shared MCP server: `o-matic-site-factory`
+- Bundle: `dist/factory.mjs` (launched via `bin/omatic-wp-launch.sh`)
 - Upstream tools are forwarded as `elementor__…`
 - Typical site path: `/wp-json/mcp/emcp-tools-server`
 
 ## How to work
 
-1. Configure via `elementor_factory_configure` / check with `elementor_factory_status`. Same credential discipline as WordPress (env or Keychain reference).
-2. Activate one profile at a time; verify live status before writes.
+1. Use `site_factory_configure` / `site_factory_status` with `connector: "elementor"`. Pass only an environment-variable name or an existing Keychain reference.
+2. Use `site_factory_activate_profile` to select the target. All profiles are read-only unless the operator enabled that saved profile for writes.
 3. Call only tools the live host lists under the Elementor connector. Prefer `elementor__` namespaced tools; never invent bare upstream names.
 4. For page/template work: read the target before writing; verify readback from the same profile.
 5. Studio people (Carver, Monet, Brandy, …) use this tool — they are not shipped here.

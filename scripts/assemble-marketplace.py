@@ -18,6 +18,19 @@ def read_json(root, catalog):
     return json.loads((root / catalog).read_text())
 
 
+def require_website_payload(plugin):
+    """Refuse to publish a marketplace copy with a registration but no runtime."""
+    required = (
+        ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json",
+        ".mcp.json", "mcp.json", "bin/omatic-wp-launch.sh", "bin/omatic-wp-degraded-server.sh",
+        "dist/factory.mjs",
+    )
+    for entry in required:
+        path = plugin / entry
+        if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+            raise SystemExit(f"Incomplete WordPress & Elementor package: missing or empty {entry}")
+
+
 def assemble(destination):
     if destination.exists():
         raise SystemExit(f"Choose a new destination. This path already exists: {destination}")
@@ -30,9 +43,12 @@ def assemble(destination):
         output.mkdir()
         catalog_by_path = {path: read_json(ROOT, path) for path in CATALOGS}
         public_plugins = {entry["name"] for catalog in catalog_by_path.values() for entry in catalog["plugins"]}
-        for name in sorted(public_plugins):
+        # Include Core Crew for explicit local use without registering it in a catalog.
+        for name in sorted(public_plugins | {"omatic-core-crew"}):
             shutil.copytree(ROOT / name, output / name, symlinks=True,
                             ignore=shutil.ignore_patterns("__pycache__", "node_modules", ".DS_Store"))
+        if "wordpress" in public_plugins:
+            require_website_payload(output / "wordpress")
         shutil.copy2(ROOT / "MIGRATION.md", output)
         scripts = output / "scripts"
         scripts.mkdir()

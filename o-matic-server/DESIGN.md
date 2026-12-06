@@ -34,9 +34,8 @@ points:
 - Therefore, plugin installation cannot guarantee `startup` on every new
   conversation. Hosts with lifecycle hooks can add a host-specific startup
   gate; other hosts need a required instruction or an explicit startup step.
-- A Server-side first-call gate would be the only cross-client enforcement
-  point, and it would require a Server change. It is not part of this connector
-  package. Do not claim startup is enforced when only the skill is installed.
+- Server-side home sessions depend on running a compatible Server release.
+  Installing this connector alone does not verify the current factory session.
 - OAuth/SSO authenticates the person to a host/Server connection. It does not
   create the selected factory grant. Server-side grant resolution and governance
   remain authoritative.
@@ -45,25 +44,14 @@ points:
   trusted endpoint or an approved private-network route.
 
 The reviewers were independent code/architecture reviewers, not authenticated
-o-MATIC roster agents. Roster-role conclusions are not attributed to Probot,
-Fred, Data, or Carver.
+o-MATIC roster agents. Roster-role conclusions are not attributed to any named factory agent.
 
-## Startup contract
+## Factory sessions
 
-For each conversation that may use factory capabilities:
-
-1. Reconnect and rediscover tools after authentication or permission changes.
-2. Call `startup` before factory work and pass the same stable conversation key
-   to kernel operations when the host can retain one.
-3. If startup returns several grants, select the factory using its returned
-   `database` field, then pass the exact returned grant name.
-4. Read and report the Server's returned state; do not recompute readiness.
-5. If the host cannot preserve a conversation key, report that continuity limit.
-
-The Gold pack supplies Probot’s native Codex profile for this sequence. To make it automatic, install a host-level
-required instruction or supported session hook separately. Do not encode
-factory-specific names, policies, roster, session state, or memory in plugin
-files.
+The [setup guide](SETUP.md#factory-session) covers automatic home sessions and
+the older Server fallback. The Server owns readiness, retrieval permissions,
+and the write gate. A local Cursor hook recognizes the configured HTTPS
+endpoint and preserves the Server’s result; it does not establish authority.
 
 ## Authority and state placement
 

@@ -1,10 +1,6 @@
 # Claude Adapter
 
-Claude Code uses:
-
-- Plugin manifest: `.claude-plugin/plugin.json`
-- Marketplace index: `.claude-plugin/marketplace.json`
-- Skills: `skills/*/SKILL.md`
-- MCP servers launched from `server/index.mjs` and `server/elementor.mjs`
-
-Canonical prompts remain in `skills/`. Do not copy behavior into manifests; manifests are packaging metadata only.
+Install `wordpress@o-matic-supply`. The plugin declares one local MCP server for
+WordPress and Elementor using `${CLAUDE_PLUGIN_ROOT}` and the bundled
+`dist/factory.mjs`. The launcher leaves credentials and site profiles in the
+host or project. It requires Node.js 18 or newer; no package build is required.

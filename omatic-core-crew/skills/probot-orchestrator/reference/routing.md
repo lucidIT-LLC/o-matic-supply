@@ -12,7 +12,7 @@ Probot keeps the short table in the skill. This file is the same table with the 
 | Ask | Owner | Tie-break |
 |---|---|---|
 | start / close the factory, plan, route, "start an audit", diagnose | Probot | — |
-| files, folders, custody, file vault, granted connections | Fred | — |
+| files, folders, custody, file vault | Active role authorized by the factory; Probot may handle Foundry archives, inventories, and workspace cleanup with own granted tools | — |
 | any database read or write, schema, migration, retrieval health | Data | Data owns all database writes |
 | "factory audit", stress-test, critique, pre-mortem | Smith (smith-critic) | read-only queries in audit mode only |
 | evaluate / score a skill, agent or package | Smith (smith-evals) | Advisory only — never a RELEASE/ship hold (one-shot RELEASE ruling) |

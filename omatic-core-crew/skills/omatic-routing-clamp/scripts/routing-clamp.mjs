@@ -7,7 +7,7 @@
 // kernel_return remain the authority; a client-side "allow" never grants
 // tools, approval, or database access.
 
-export const CORE_ROLES = Object.freeze(["probot", "fred", "data"]);
+export const CORE_ROLES = Object.freeze(["probot", "data"]);
 // factory.agent_state.status values that count as a live roster role.
 // `opt_in` is a non-core roster bot (Scout, Walter, Jake, ...) that works only
 // when delegated; `retired` and unknown roles are never delegate targets.

@@ -4,15 +4,15 @@ Equipment, not staff. This card is the condensed Cursor method for the **WordPre
 
 ## What it is
 
-- MCP server id: `o-matic-wordpress-connector`
-- Bundle: `dist/index.mjs` (launched via `bin/omatic-wp-launch.sh`)
+- Shared MCP server: `o-matic-site-factory`
+- Bundle: `dist/factory.mjs` (launched via `bin/omatic-wp-launch.sh`)
 - Upstream tools are forwarded as `wp__…`
 - Typical site path: `/wp-json/mcp/mcp-adapter-default-server`
 
 ## How to work
 
-1. Confirm the connector is configured for this project (`wordpress_factory_status` / configure tools). Do not invent site URLs or Application Passwords.
-2. Prefer env or Keychain credential references over plaintext secrets in `.omatic/`.
+1. Call `site_factory_status` with `connector: "wordpress"` to find a saved profile, then explicitly activate it through `site_factory_activate_profile`. Do not invent site URLs or Application Passwords.
+2. Use an environment variable name or an existing Keychain reference. Do not send secret values as tool arguments.
 3. Call only tools the live host lists. Never invent unprefixed upstream WordPress tool names.
 4. Name source vs target profiles for migrations; read the target object before writing; read back from the same profile after a write.
 5. Keep draft / saved / published outcomes distinct — claim only measured results.

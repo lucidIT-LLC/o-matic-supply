@@ -17,8 +17,9 @@ the selected Server.
 
 ## Credential handling
 
-- Credentials are **configured per project** through `wordpress_factory_configure`
-  and stored by the host, never in this repository.
+- WordPress and Elementor configure tools save only a per-project **secret
+  reference**: an existing environment variable name or pre-provisioned macOS
+  Keychain item. Never pass passwords as tool arguments.
 - Use a **WordPress Application Password**, not the account password, and scope
   the account to the least privilege the work needs.
 - **Never commit a populated `.env`.** `.env.example` is the template; `.gitignore`
@@ -43,7 +44,10 @@ verification against a remote host, treat it as a defect and report it.
 ## Blast radius, stated plainly
 
 These connectors can create, modify and delete site content. That is their job.
-Scope them accordingly:
+The connector defaults to read-only. A site operation that is not a known read
+requires the operator’s `"allowWrites": true` flag on that specific saved
+profile and remains subject to the upstream account’s permissions. Scope
+write-enabled profiles accordingly:
 
 - Point them at a **staging site** first.
 - Give the Application Password an account that cannot administer users or plugins

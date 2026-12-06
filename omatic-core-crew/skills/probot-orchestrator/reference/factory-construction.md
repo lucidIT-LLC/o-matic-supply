@@ -31,4 +31,4 @@ Result words are baseline recorded, staged, accepted for burn-in, promoted, or b
 
 ## After
 
-Data designs and validates data and retrieval. Fred establishes source custody. Carver executes approved technical changes. No role bypasses the server, handles credentials, or claims an unmeasured host capability.
+Data designs and validates data and retrieval. Use only the active role authorized for source custody. Carver executes approved technical changes. No role bypasses the server, handles credentials, or claims an unmeasured host capability.

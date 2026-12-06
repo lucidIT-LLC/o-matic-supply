@@ -38,12 +38,11 @@ Bundled skills use version-aware sync semantics. Run `npm run skills:sync` to in
 
 ## Current Scope
 
-This build provides two separate stdio MCP connectors:
-
-- `o-matic-wordpress-connector` forwards a project's WordPress MCP tools with a `wp__` prefix.
-- `o-matic-elementor-connector` forwards a project's Elementor MCP tools with an `elementor__` prefix.
-
-Each connector has its own setup tools, environment variables, endpoint path, upstream MCP session, and project-local factory information file.
+The plugin starts one stdio MCP server for WordPress and Elementor. Its
+seven `site_factory_*` setup tools take `connector: "wordpress"` or
+`"elementor"`. The two targets retain separate profiles, credentials,
+endpoints, and upstream sessions. WordPress tools use the `wp__` prefix;
+Elementor tools use `elementor__`.
 
 ## Requirements
 
@@ -60,80 +59,56 @@ Override the path during setup when a project uses a different WordPress or Elem
 
 The connectors discover the target site's REST API root during verification. This matters for WordPress 7.0 and older installs alike because WordPress supports both pretty-permalink REST roots such as `/wp-json/` and fallback roots such as `/?rest_route=/`.
 
-## Setup Flow
+## Setup
 
-1. Install or point your host at this plugin's MCP servers.
-2. Start the MCP servers in a project with `OMATIC_PROJECT_ROOT` set to that project root.
-3. Put Application Passwords in environment variables before setup. This avoids sending secrets as normal tool arguments when the host supports env configuration.
-
-```sh
-export WP_CLIENT_APP_PASSWORD='xxxx xxxx xxxx xxxx xxxx xxxx'
-export ELEMENTOR_CLIENT_APP_PASSWORD='xxxx xxxx xxxx xxxx xxxx xxxx'
-```
-
-4. Configure WordPress:
+1. Start the plugin in the intended project. Set `OMATIC_PROJECT_ROOT` if the
+   host does not supply a project path.
+2. Provision a WordPress Application Password outside the connector. Configure
+   it by reference with `site_factory_configure`:
 
 ```json
 {
+  "connector": "wordpress",
+  "profile": "editorial",
   "site_url": "https://example.com",
-  "username": "admin",
-  "application_password_env": "WP_CLIENT_APP_PASSWORD",
-  "mcp_path": "/wp-json/mcp/mcp-adapter-default-server",
-  "verify_mcp": true
+  "username": "editor",
+  "application_password_env": "WP_CLIENT_APP_PASSWORD"
 }
 ```
 
-Call this payload through `wordpress_factory_configure`.
-The WordPress connector checks the upstream MCP tool surface by default and stores a redacted capability summary plus cached tool schemas. WordPress MCP endpoints vary by site and plugin, so this summary is descriptive instead of requiring one fixed tool set.
+   For Elementor, select `"connector": "elementor"` and its own profile and
+   environment-variable name. Default verification checks the site and caches
+   its available schemas; it does not activate the profile.
 
-5. Configure Elementor:
+3. `site_factory_status` names saved profiles, even if there is no default.
+   Pass `profile` to inspect one without changing the active connection. Use
+   `site_factory_activate_profile` with the selected connector and profile to
+   open its site tools. An explicitly configured `OMATIC_*_FACTORY_PROFILE`
+   can also select a stored profile at launch. Full environment-based settings
+   remain active by operator choice and are read-only.
+4. After activation, use the forwarded names from `tools/list`. The server
+   notifies hosts that the list changed; hosts that do not use the notification
+   must refresh `tools/list` themselves. Use `site_factory_refresh_tools` if
+   the active site's MCP tools change. Refreshing an inactive profile only
+   updates its cache.
 
-```json
-{
-  "site_url": "https://example.com",
-  "username": "admin",
-  "application_password_env": "ELEMENTOR_CLIENT_APP_PASSWORD",
-  "mcp_path": "/wp-json/mcp/emcp-tools-server",
-  "verify_mcp": true
-}
-```
+`site_factory_usage_guide` is a short optional guide. Pass `detail: true`
+for target-specific tool guidance and redacted profile details. Use
+`site_factory_status` with `verify_mcp: true` for a live capability check.
 
-Call this payload through `elementor_factory_configure`.
-The Elementor connector checks the upstream MCP tool surface by default and stores cached tool schemas. It expects core Elementor MCP coverage for schema discovery, page building, and page inventory/export. Template, theme-builder, and dynamic-tag tools are reported when available.
+### Write policy
 
-6. Check status:
+Profiles are read-only unless the operator explicitly sets
+`"allowWrites": true` on that saved profile in its local factory information
+file. The connector configure tool cannot grant this permission. Reconfiguring
+the profile to a different site, account, route, or credential reference
+clears the flag. The upstream WordPress account still needs appropriate
+permissions for every operation.
 
-```json
-{ "verify": true }
-```
-
-Use `wordpress_factory_status` and `elementor_factory_status`.
-For a live Elementor MCP capability check, call `elementor_factory_status` with:
-
-```json
-{ "verify_mcp": true }
-```
-
-7. List tools. Forwarded tools appear as `wp__...` and `elementor__...`.
-
-The connectors prefer cached upstream tool schemas from the stored profile during `tools/list`. That keeps host startup and routine tool refreshes from blocking on a live WordPress site. Use `wordpress_factory_refresh_tools` or `elementor_factory_refresh_tools` after changing a site's MCP plugins or endpoint.
-
-When using multiple stored profiles in one connector process, call `wordpress_factory_activate_profile` or `elementor_factory_activate_profile` before forwarded tool calls. Environment-based configuration takes precedence over stored profiles and cannot be switched at runtime.
-
-## LLM Usage Guidance
-
-Both connectors tell the host how to use them through MCP initialization instructions and built-in usage-guide tools:
-
-```text
-wordpress_factory_usage_guide
-elementor_factory_usage_guide
-wordpress_factory_refresh_tools
-elementor_factory_refresh_tools
-wordpress_factory_activate_profile
-elementor_factory_activate_profile
-```
-
-Agents should call the relevant usage-guide tool before choosing forwarded site tools. The guide explains the forwarded prefix, setup/status/profile tools, current redacted profile, stored capability summary, and safe workflow rules. This exists because MCP tool lists alone are often not enough for an LLM to choose the right sequence or avoid guessing parameters.
+Read-only profiles expose only known read and discovery tools. The connector
+refuses write/delete tools, unrecognized names, and the generic WordPress
+`execute-ability` tool even if they are called directly or remain visible in
+an older client cache. A remote tool's annotation is not authorization.
 
 ## Factory Information
 
@@ -149,15 +124,15 @@ Files are written with `0600` permissions. The connectors also write `.omatic/.g
 **The factory file never holds an Application Password (1.3.5+).** Each profile stores a `credential` reference, resolved at use time:
 
 - `{ "source": "env", "env": "WP_CLIENT_APP_PASSWORD" }` when configured with `application_password_env` (only the variable name is stored), or
-- `{ "source": "keychain", "service": "o-matic.wordpress-connector", "account": "<profile>/<username>@<host>" }` when configured with a raw `application_password` on macOS. The value goes into the login Keychain through `/usr/bin/security add-generic-password -U`, is read back to confirm it, and only then is the reference written.
+- `{ "source": "keychain", "service": "o-matic.wordpress-connector", "account": "<profile>/<username>@<host>" }` when configured with `"application_password_keychain": true` on macOS. The connector reads the existing item, but does not create or overwrite it. Provision the item yourself in the login Keychain with service `o-matic.wordpress-connector` (or `o-matic.elementor-connector`) and account `<profile>/<username>@<host>` before configuring.
 
-On hosts other than macOS there is no Keychain: use `application_password_env`. A raw password is refused there rather than written to disk.
+On hosts other than macOS use `application_password_env`. A raw `application_password` is refused on every host. Supply exactly one reference.
 
 Profiles written by 1.3.4 or earlier hold the password in plaintext. On its next load of the file the connector moves each value into the Keychain, confirms it reads back, and rewrites the file atomically (temp file + rename) with the reference. `*_status` and `*_list_profiles` report the migration by profile name and show where each secret lives (env name or Keychain item), never the value. Backup copies you made of an old factory file are not touched; delete them yourself.
 
 When verification is enabled, each profile stores the discovered `restApiRoot`, detected `wordpressVersion` when the site exposes it, and `lastVerifiedAt`. The connector uses that REST root for forwarded MCP calls, so sites without pretty permalinks can use the `?rest_route=/...` form automatically.
 
-Direct `application_password` setup is supported (macOS stores it in the Keychain), but hosts may log normal MCP tool arguments, and `security(1)` receives the value as a process argument for the moment it runs. Prefer `application_password_env` for real projects. HTTPS is required except for loopback development hosts such as `localhost` and `127.0.0.1`.
+Never submit a credential in tool arguments or embed it in a URL. HTTPS is required except for loopback development hosts such as `localhost` and `127.0.0.1`.
 
 You can bypass stored factory information and configure from environment variables instead:
 
@@ -188,9 +163,9 @@ OMATIC_ELEMENTOR_RESPONSE_BODY_LIMIT_BYTES=2097152
 - Claude Cowork: `config/examples/cowork-mcpb-manifest.json` and `config/examples/cowork-elementor-mcpb-manifest.json`
 - Generic MCP hosts: `config/examples/generic-mcp.json`
 
-Both connector servers speak standard stdio MCP and forward to Streamable HTTP MCP endpoints on the target WordPress site.
+The combined server speaks standard stdio MCP and forwards to each selected site’s Streamable HTTP MCP endpoint.
 
-The connector applies a bounded, per-process tool-call limit of 120 calls per minute and a 2 MiB upstream response-body limit by default. Set the corresponding `*_TOOL_CALLS_PER_MINUTE` or `*_RESPONSE_BODY_LIMIT_BYTES` environment variable only when a host's governed workload needs a lower or higher limit. A rate-limited call returns a normal MCP tool result with `isError: true`, so the host can see and retry the condition.
+Each connector within the shared process applies a 120 call-per-minute limit and a 2 MiB upstream response-body limit by default. Set the corresponding `*_TOOL_CALLS_PER_MINUTE` or `*_RESPONSE_BODY_LIMIT_BYTES` environment variable only when a host's governed workload needs a lower or higher limit. A rate-limited call returns a normal MCP tool result with `isError: true`, so the host can see and retry the condition.
 
 ## Development
 
@@ -200,7 +175,7 @@ npm run skills:check
 npm run skills:sync
 ```
 
-The check command performs syntax checks, connector self-tests, and a stdio MCP smoke test that verifies initialize/tools-list behavior, unknown notification silence, and cached forwarded tool listing without a live WordPress request. Skill sync is separate because it inspects or changes the operator's installed skill root.
+The check command verifies the shipped bundles, credential custody, the seven shared setup schemas, lazy activation, and per-profile read/write enforcement against isolated fixtures. Skill sync is separate because it inspects or changes the operator's installed skill root.
 
 ## Status
 

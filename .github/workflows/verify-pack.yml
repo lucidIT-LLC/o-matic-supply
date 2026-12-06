@@ -45,6 +45,9 @@ jobs:
       - name: Verify MCP host config shapes
         run: node scripts/check-mcp-host-shapes.mjs .
 
+      - name: Cursor endpoint identity, degraded reads and single registration
+        run: node --test scripts/check-server-cursor-preflight.test.mjs
+
       - name: Catalog versions match each plugin.json
         run: node scripts/check-catalog-versions.mjs .
 
@@ -60,3 +63,9 @@ jobs:
 
       - name: Assemble the public Supply marketplace
         run: python3 scripts/assemble-marketplace.py "$RUNNER_TEMP/supply-marketplace"
+
+      - name: Verify the assembled Core Crew catalog and skill payload
+        run: python3 -B scripts/test-core-crew.py "$RUNNER_TEMP/supply-marketplace"
+
+      - name: Exercise a clean, relocated WordPress & Elementor plugin install
+        run: python3 -B scripts/test-wordpress-install.py "$RUNNER_TEMP/supply-marketplace"
