@@ -61,3 +61,22 @@ test("Cursor uses endpoint identity across labels and ships exactly one clean-in
   assert.equal(read(".cursor-plugin/plugin.json").mcpServers, "./mcp.json");
   assert.equal(read(".cursor-plugin/plugin.json").hooks, "./hooks/hooks.json");
 });
+
+test("the shipped connector and compatibility crew each stay under the 60 kB budget", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  function inventory(directory) {
+    return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+      const path = join(directory, entry.name);
+      return entry.isDirectory() ? inventory(path) : [path];
+    });
+  }
+  for (const pack of ["o-matic-server", "omatic-core-crew"]) {
+    const files = inventory(fileURLToPath(new URL("../" + pack, import.meta.url)));
+    const bytes = files.reduce((count, path) => count + readFileSync(path).length, 0);
+    assert.ok(bytes < 60_000, pack + ": " + bytes);
+    for (const file of files.filter(path => /\.(md|json)$/i.test(path))) {
+      assert.doesNotMatch(readFileSync(file, "utf8"), /\bfred\b|start the factory|render the card|\b20\.0\.2\b/i, file);
+    }
+  }
+});

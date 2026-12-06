@@ -15,13 +15,11 @@
     "mcp",
     "factory",
     "probot",
-    "fred",
     "data"
   ],
   "skills": "./skills/",
   "agents": [
     "./agents/probot.md",
-    "./agents/fred.md",
     "./agents/data.md"
   ]
 }
