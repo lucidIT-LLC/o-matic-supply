@@ -212,54 +212,68 @@ export function createConnectorServer(options) {
   }
 
   async function configureProfile(args) {
+    // The host may ignore additionalProperties; refuse legacy raw secret
+    // arguments before touching the Keychain, the profile file, or the site.
+    if (Object.hasOwn(args, "application_password")) {
+      throw new Error("Raw Application Passwords are not accepted. Use application_password_env (an environment variable name) or reference a pre-provisioned macOS Keychain item.");
+    }
+    const fields = builtinTools.find(({ name }) => name === `${config.toolBase}_configure`).inputSchema.properties;
+    if (Object.keys(args).some((key) => !Object.hasOwn(fields, key))) {
+      throw new Error("Unsupported configure arguments. Use the published fields and a secret reference.");
+    }
     const profileName = cleanProfileName(args.profile || state.profile);
-    const siteUrl = normalizeSiteUrl(requiredString(args.site_url, "site_url"));
+    const siteUrl = requireCredentialFreeUrl(normalizeSiteUrl(requiredString(args.site_url, "site_url")));
+    const restApiRoot = normalizeOptionalUrl(args.rest_api_root);
+    if (restApiRoot) requireCredentialFreeUrl(restApiRoot);
     const username = requiredString(args.username, "username");
-    const password = resolveApplicationPassword(args, { profileName, siteUrl, username });
+    const credential = resolveCredentialReference(args, { profileName, siteUrl, username });
+    // An unrecognized string could be the password itself, not an env name.
+    // Do not repeat a new credential reference in the setup error.
+    const secret = credential.source === "env" ? envValue(credential.env) : secretFor({ credential });
+    if (!secret) throw new Error(`The referenced environment variable is unset or a placeholder.${envOnlyHint()}`);
     const mcpPath = normalizePath(args.mcp_path || config.defaultMcpPath, config.defaultMcpPath);
     const verify = args.verify !== false;
     const verifyMcp = args.verify_mcp ?? config.verifyMcpOnConfigure;
     const configPath = resolveConfigPath(args.factory_root);
     const now = new Date().toISOString();
-    // The in-memory profile carries the resolved value for verification only.
-    // It is never written: storedProfile() below drops it and keeps the reference.
+    // Keep only the reference in the profile, even during verification.
     const profile = {
       siteUrl,
       username,
-      applicationPassword: password.value,
+      credential,
       mcpPath,
-      restApiRoot: normalizeOptionalUrl(args.rest_api_root),
+      restApiRoot,
       createdAt: now,
       updatedAt: now,
     };
 
-    if (verify) {
-      const verification = await verifyWordPressRest(profile);
-      profile.restApiRoot = verification.restApiRoot;
-      profile.wordpressVersion = verification.wordpressVersion || null;
-      profile.lastVerifiedAt = now;
-    }
-    if (verifyMcp && !profile.restApiRoot) {
-      const discovery = await discoverRestApi(profile);
-      profile.restApiRoot = discovery.restApiRoot;
-      profile.wordpressVersion = extractWordPressVersion(discovery.index);
-    }
-    if (verifyMcp) {
-      const mcpVerification = await verifyMcpSurface(profile);
-      if (mcpVerification.requiredCapabilitiesMissing.length) {
-        throw new Error(
-          `${config.upstreamLabel} is reachable, but required capabilities are missing: ${mcpVerification.requiredCapabilitiesMissing.join(", ")}.`
-        );
+    try {
+      if (verify) {
+        const verification = maskCredential(await verifyWordPressRest(profile), secret, username);
+        profile.restApiRoot = verification.restApiRoot;
+        profile.wordpressVersion = verification.wordpressVersion || null;
+        profile.lastVerifiedAt = now;
       }
-      profile.mcp = {
-        verifiedAt: now,
-        ...mcpVerification,
-      };
+      if (verifyMcp && !profile.restApiRoot) {
+        const discovery = await discoverRestApi(profile);
+        profile.restApiRoot = discovery.restApiRoot;
+        profile.wordpressVersion = extractWordPressVersion(discovery.index);
+      }
+      if (verifyMcp) {
+        const mcpVerification = maskCredential(await verifyMcpSurface(profile), secret, username);
+        if (mcpVerification.requiredCapabilitiesMissing.length) {
+          throw new Error(
+            `${config.upstreamLabel} is reachable, but required capabilities are missing: ${mcpVerification.requiredCapabilitiesMissing.join(", ")}.`
+          );
+        }
+        profile.mcp = {
+          verifiedAt: now,
+          ...mcpVerification,
+        };
+      }
+    } catch (error) {
+      throw new Error(maskCredential(error?.message || "Credential verification failed.", secret, username));
     }
-
-    // A raw password goes into the Keychain only after verification passed,
-    // and is read back before the file is allowed to point at it.
-    if (password.reference.source === "keychain") storeInKeychain(password.reference, password.value);
 
     const file = loadFactoryInfo(configPath);
     const existing = file.profiles?.[profileName];
@@ -268,7 +282,6 @@ export function createConnectorServer(options) {
     file.profiles = file.profiles || {};
     file.profiles[profileName] = storedProfile({
       ...profile,
-      credential: password.reference,
       createdAt: existing?.createdAt || now,
     });
     persistFactoryInfo(configPath, file);
@@ -284,9 +297,8 @@ export function createConnectorServer(options) {
         profile: profileName,
         verify,
         verifyMcp,
-        passwordSource: password.source,
+        passwordSource: credential.source === "env" ? `env:${credential.env}` : credential.source,
         secretWrittenToFile: false,
-        warnings: password.warning ? [password.warning] : [],
         connection: redactProfile(file.profiles[profileName]),
         ...migrationReport(configPath),
       },
@@ -302,19 +314,28 @@ export function createConnectorServer(options) {
     const env = envProfile();
     const profile = env || file.profiles?.[profileName];
     const source = env ? "environment" : "factory_info";
+    const storedProfiles = Object.keys(file.profiles || {}).sort();
     let credentialError = null;
+    let secret = null;
     if (profile) {
       try {
-        secretFor(profile);
+        secret = secretFor(profile);
       } catch (error) {
         credentialError = safeErrorMessage(error);
       }
     }
     const ready = Boolean(profile && hasRequiredProfile(profile) && !credentialError);
+    const profileStatus = ready ? "ready" : profile ? "profile_not_ready"
+      : storedProfiles.length ? "selection_required" : "not_configured";
     const payload = {
       ok: Boolean(profile),
       configured: Boolean(profile),
       ready,
+      profileStatus,
+      storedProfiles,
+      ...(profileStatus === "selection_required" ? {
+        next: `Pass profile to ${config.toolBase}_status to inspect a stored profile, or use ${config.toolBase}_activate_profile to select it.`,
+      } : {}),
       source: profile ? source : null,
       configPath,
       profile: profileName,
@@ -326,16 +347,16 @@ export function createConnectorServer(options) {
 
     if (profile && args.verify === true) {
       try {
-        payload.verify = await verifyWordPressRest(profile);
+        payload.verify = maskCredential(await verifyWordPressRest(profile), secret, profile.username);
       } catch (error) {
-        payload.verify = { ok: false, error: error.message };
+        payload.verify = { ok: false, error: safeErrorMessage(maskCredential(error?.message, secret, profile.username)) };
       }
     }
     if (profile && args.verify_mcp === true) {
       try {
-        payload.mcp = await verifyMcpSurface(profile);
+        payload.mcp = maskCredential(await verifyMcpSurface(profile), secret, profile.username);
       } catch (error) {
-        payload.mcp = { ok: false, error: error.message };
+        payload.mcp = { ok: false, error: safeErrorMessage(maskCredential(error?.message, secret, profile.username)) };
       } finally {
         resetUpstreamCache();
       }
@@ -483,30 +504,26 @@ export function createConnectorServer(options) {
     };
   }
 
-  function resolveApplicationPassword(args, { profileName, siteUrl, username }) {
-    const envName = String(args.application_password_env || "").trim();
-    if (envName) {
+  function resolveCredentialReference(args, { profileName, siteUrl, username }) {
+    const useEnv = Object.hasOwn(args, "application_password_env");
+    const useKeychain = Object.hasOwn(args, "application_password_keychain");
+    if (useEnv === useKeychain) {
+      throw new Error(`Supply exactly one secret reference: application_password_env or application_password_keychain.${envOnlyHint()}`);
+    }
+    if (useEnv) {
+      const envName = typeof args.application_password_env === "string" ? args.application_password_env.trim() : "";
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(envName)) {
         throw new Error("application_password_env must be an environment variable NAME, not a value.");
       }
-      const value = envValue(envName);
-      if (!value) throw new Error(`application_password_env "${envName}" is not set or is a placeholder.${envOnlyHint()}`);
-      return { value, source: `env:${envName}`, reference: { source: "env", env: envName } };
+      return { source: "env", env: envName };
     }
-    const value = requiredString(args.application_password, "application_password or application_password_env");
+    if (args.application_password_keychain !== true) {
+      throw new Error("application_password_keychain must be true to reference an existing, profile-scoped Keychain item.");
+    }
     if (!keychain.available) {
-      throw new Error(
-        `A raw application_password cannot be stored on this host: the macOS Keychain is not available (platform ${keychain.platform}), and the factory file never holds a secret. Put the password in an environment variable and pass application_password_env instead.`
-      );
+      throw new Error(`The Keychain reference is not available. Use application_password_env.${envOnlyHint()}`);
     }
-    const reference = keychainReference(profileName, siteUrl, username);
-    return {
-      value,
-      source: "keychain",
-      reference,
-      warning:
-        "Direct Application Password entry can be retained in host tool-call logs. The value was stored in the macOS Keychain, not in the factory file; prefer application_password_env for real projects.",
-    };
+    return keychainReference(profileName, siteUrl, username);
   }
 
   function envOnlyHint() {
@@ -569,7 +586,7 @@ export function createConnectorServer(options) {
       } catch (error) {
         if (error.keychainStatus === KEYCHAIN_ITEM_NOT_FOUND) {
           throw new Error(
-            `Keychain item not found: service "${ref.service}", account "${ref.account}". Re-run ${config.toolBase}_configure with application_password_env, or with application_password to store it in the Keychain again.`
+            `Keychain item not found: service "${ref.service}", account "${ref.account}". Provision that item outside the connector, or configure with application_password_env.`
           );
         }
         throw new Error(`Keychain read failed for service "${ref.service}", account "${ref.account}" (${error.message}). Is the login keychain unlocked?`);
@@ -831,7 +848,10 @@ export function createConnectorServer(options) {
         headers: options.headers || {},
         onResponse: (res, text) => {
           if (res.statusCode < 200 || res.statusCode > 299) {
-            reject(new Error(`WordPress REST HTTP ${res.statusCode}: ${text.slice(0, 500)}`));
+            // Never include an arbitrary response body from an authenticated
+            // request. A site can echo authorization data in an error page.
+            const detail = options.headers?.Authorization ? "" : `: ${text.slice(0, 500)}`;
+            reject(new Error(`WordPress REST HTTP ${res.statusCode}${detail}`));
             return;
           }
           try {
@@ -1014,7 +1034,7 @@ function createBuiltinTools(config) {
     {
       name: `${config.toolBase}_configure`,
       title: `Configure ${config.displayName}`,
-      description: `Store this project's ${config.displayName} connection in factory information. Requires a WordPress site URL, username, and Application Password. The factory file stores a reference only, never the password: an environment variable name, or (macOS only) a Keychain item.`,
+      description: `Store this project's ${config.displayName} connection in factory information. Requires a WordPress site URL, username, and a secret reference. Never submit an Application Password in a tool call.`,
       annotations: {
         readOnlyHint: false,
         destructiveHint: false,
@@ -1032,15 +1052,15 @@ function createBuiltinTools(config) {
             type: "string",
             description: "WordPress username for the Application Password.",
           },
-          application_password: {
-            type: "string",
-            description:
-              "WordPress Application Password. macOS only: stored in the login Keychain and referenced from the factory file. Direct entry can be logged by the host; prefer application_password_env when possible.",
-          },
           application_password_env: {
             type: "string",
-            description:
-              "NAME of an environment variable containing the WordPress Application Password. Only the name is stored; the value is read at use time. Recommended over direct entry, and the only option on non-macOS hosts.",
+            pattern: "^[A-Za-z_][A-Za-z0-9_]*$",
+            description: "Name of an existing environment variable containing the Application Password. Never supply its value.",
+          },
+          application_password_keychain: {
+            type: "boolean",
+            const: true,
+            description: "macOS only: select an existing, operator-provisioned Keychain item for this profile, username and host. This tool cannot create or overwrite the item.",
           },
           mcp_path: {
             type: "string",
@@ -1069,12 +1089,17 @@ function createBuiltinTools(config) {
           },
         },
         required: ["site_url", "username"],
+        additionalProperties: false,
+        oneOf: [
+          { required: ["application_password_env"] },
+          { required: ["application_password_keychain"] },
+        ],
       },
     },
     {
       name: `${config.toolBase}_status`,
       title: `${config.displayName} Status`,
-      description: `Show the active ${config.displayName} profile, redacted config, where its secret lives (env name or Keychain item), and optional live credential check.`,
+      description: `Show saved profile names, the selected ${config.displayName} profile, redacted configuration, and optional live checks. Does not switch profiles.`,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -1456,6 +1481,25 @@ function invalidToolCall(id, message) {
   return { jsonrpc: "2.0", id, error: { code: -32602, message } };
 }
 
+// A site's verification response can echo authentication material. Do not
+// persist or report the resolved secret or its Basic authorization encoding.
+function maskCredential(value, secret, username) {
+  if (!secret) return value;
+  const variants = [...new Set([secret, encodeURIComponent(secret), Buffer.from(`${username}:${secret}`).toString("base64")])]
+    .sort((a, b) => b.length - a.length);
+  function redact(item) {
+    if (typeof item === "string") {
+      for (const variant of variants) item = item.replaceAll(variant, "[redacted]");
+    } else if (Array.isArray(item)) {
+      return item.map(redact);
+    } else if (isRecord(item)) {
+      return Object.fromEntries(Object.entries(item).map(([key, entry]) => [redact(key), redact(entry)]));
+    }
+    return item;
+  }
+  return redact(value);
+}
+
 function safeErrorMessage(error) {
   const message = String(error?.message || error || "Tool execution failed.").replace(/[\r\n]+/g, " ").trim();
   return message.slice(0, 500) || "Tool execution failed.";
@@ -1470,6 +1514,12 @@ function requiredString(value, name) {
   const clean = String(value || "").trim();
   if (!clean) throw new Error(`${name} is required.`);
   return clean;
+}
+
+function requireCredentialFreeUrl(value) {
+  const url = new URL(value);
+  if (url.username || url.password) throw new Error("URLs must not contain credentials. Use an Application Password reference.");
+  return value;
 }
 
 function normalizeSiteUrl(value) {

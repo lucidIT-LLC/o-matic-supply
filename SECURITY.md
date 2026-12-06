@@ -17,8 +17,9 @@ the selected Server.
 
 ## Credential handling
 
-- Credentials are **configured per project** through `wordpress_factory_configure`
-  and stored by the host, never in this repository.
+- WordPress and Elementor configure tools save only a per-project **secret
+  reference**: an existing environment variable name or pre-provisioned macOS
+  Keychain item. Never pass passwords as tool arguments.
 - Use a **WordPress Application Password**, not the account password, and scope
   the account to the least privilege the work needs.
 - **Never commit a populated `.env`.** `.env.example` is the template; `.gitignore`

@@ -113,6 +113,10 @@ try {
   const listed = await waitForId(2);
   const names = listed.result?.tools?.map((tool) => tool.name) || [];
   assert(names.includes("wordpress_factory_configure"), "builtin configure tool missing");
+  const configureSchema = listed.result.tools.find((tool) => tool.name === "wordpress_factory_configure").inputSchema;
+  assert(!Object.hasOwn(configureSchema.properties, "application_password"), "raw secret argument must not be advertised");
+  assert(configureSchema.properties.application_password_env && configureSchema.properties.application_password_keychain,
+    "configure schema must expose only supported secret reference types");
   assert(names.includes("wp__example_tool"), "cached forwarded tool missing");
   const builtinTools = listed.result?.tools?.filter((tool) => tool.name.startsWith("wordpress_factory_")) || [];
   assert(builtinTools.length === 7, "expected all seven builtin WordPress connector tools");

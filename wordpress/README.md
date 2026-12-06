@@ -64,7 +64,7 @@ The connectors discover the target site's REST API root during verification. Thi
 
 1. Install or point your host at this plugin's MCP servers.
 2. Start the MCP servers in a project with `OMATIC_PROJECT_ROOT` set to that project root.
-3. Put Application Passwords in environment variables before setup. This avoids sending secrets as normal tool arguments when the host supports env configuration.
+3. Provision an Application Password outside the connector. Pass the environment variable name, not its value, to configure. On macOS, you can reference a pre-provisioned login Keychain item instead.
 
 ```sh
 export WP_CLIENT_APP_PASSWORD='xxxx xxxx xxxx xxxx xxxx xxxx'
@@ -107,7 +107,7 @@ The Elementor connector checks the upstream MCP tool surface by default and stor
 { "verify": true }
 ```
 
-Use `wordpress_factory_status` and `elementor_factory_status`.
+Use `wordpress_factory_status` and `elementor_factory_status`. They list saved profile names even when no default is configured. To inspect a saved profile without switching the active connection, pass its name as `profile`; use the corresponding `*_activate_profile` tool to switch.
 For a live Elementor MCP capability check, call `elementor_factory_status` with:
 
 ```json
@@ -149,15 +149,15 @@ Files are written with `0600` permissions. The connectors also write `.omatic/.g
 **The factory file never holds an Application Password (1.3.5+).** Each profile stores a `credential` reference, resolved at use time:
 
 - `{ "source": "env", "env": "WP_CLIENT_APP_PASSWORD" }` when configured with `application_password_env` (only the variable name is stored), or
-- `{ "source": "keychain", "service": "o-matic.wordpress-connector", "account": "<profile>/<username>@<host>" }` when configured with a raw `application_password` on macOS. The value goes into the login Keychain through `/usr/bin/security add-generic-password -U`, is read back to confirm it, and only then is the reference written.
+- `{ "source": "keychain", "service": "o-matic.wordpress-connector", "account": "<profile>/<username>@<host>" }` when configured with `"application_password_keychain": true` on macOS. The connector reads the existing item, but does not create or overwrite it. Provision the item yourself in the login Keychain with service `o-matic.wordpress-connector` (or `o-matic.elementor-connector`) and account `<profile>/<username>@<host>` before configuring.
 
-On hosts other than macOS there is no Keychain: use `application_password_env`. A raw password is refused there rather than written to disk.
+On hosts other than macOS use `application_password_env`. A raw `application_password` is refused on every host. Supply exactly one reference.
 
 Profiles written by 1.3.4 or earlier hold the password in plaintext. On its next load of the file the connector moves each value into the Keychain, confirms it reads back, and rewrites the file atomically (temp file + rename) with the reference. `*_status` and `*_list_profiles` report the migration by profile name and show where each secret lives (env name or Keychain item), never the value. Backup copies you made of an old factory file are not touched; delete them yourself.
 
 When verification is enabled, each profile stores the discovered `restApiRoot`, detected `wordpressVersion` when the site exposes it, and `lastVerifiedAt`. The connector uses that REST root for forwarded MCP calls, so sites without pretty permalinks can use the `?rest_route=/...` form automatically.
 
-Direct `application_password` setup is supported (macOS stores it in the Keychain), but hosts may log normal MCP tool arguments, and `security(1)` receives the value as a process argument for the moment it runs. Prefer `application_password_env` for real projects. HTTPS is required except for loopback development hosts such as `localhost` and `127.0.0.1`.
+Never submit a credential in tool arguments or embed it in a URL. HTTPS is required except for loopback development hosts such as `localhost` and `127.0.0.1`.
 
 You can bypass stored factory information and configure from environment variables instead:
 
