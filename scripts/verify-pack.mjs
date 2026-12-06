@@ -3,7 +3,8 @@
 // Version: 1.4.0 (2026-10-25) — adds Cursor .cursor-plugin version parity + mcp.json scan (Supply Cursor host).
 // Exit 1 on any FAIL. Every rule here encodes a failure this factory has already had.
 import { readFileSync, readdirSync, existsSync, statSync, lstatSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, normalize } from "node:path";
+import { verifySharedSkillAttestations } from "./check-shared-skill-attestation.mjs";
 
 const root = process.argv[2];
 if (!root) { console.error("usage: verify-pack.mjs <marketplace-root>"); process.exit(2); }
@@ -327,16 +328,21 @@ for (const f of walk(root).filter(p => basename(p) === "SKILL.md")) {
 // from it, or a stale skill version all FAIL. A skip would reproduce this
 // factory's signature defect — absence indistinguishable from success — inside
 // the control written to catch exactly that.
+const shared = verifySharedSkillAttestations(root);
+for (const msg of shared.errors) FAIL(msg);
+for (const msg of shared.findings) OK(msg);
+
 const attPath = join(root, "persona-attestation.json");
-const skillDirs = walk(root)
-  .filter(p => basename(p) === "SKILL.md")
-  .map(p => basename(p.replace(/\/SKILL\.md$/, "")));
+const skillPaths = walk(root).filter(p => basename(p) === "SKILL.md");
+const skillDir = (p) => basename(p.replace(/\/SKILL\.md$/, ""));
+const skillDirs = skillPaths.map(skillDir);
+const personaSkillDirs = skillPaths.filter(p => !shared.claimed.has(normalize(p))).map(skillDir);
 
 checks++;
-if (!skillDirs.length) {
+if (!personaSkillDirs.length) {
   OK("persona gold record: pack ships no skills");
 } else if (!existsSync(attPath)) {
-  FAIL(`persona-attestation.json missing — ${skillDirs.length} skill(s) ship with no ` +
+  FAIL(`persona-attestation.json missing — ${personaSkillDirs.length} skill(s) ship with no ` +
        `proof their persona was ever certified. Generate it with persona-attest-export.sql.`);
 } else {
   let att;
@@ -345,7 +351,7 @@ if (!skillDirs.length) {
   if (att) {
     const bySkill = new Map((att.personas ?? []).map(x => [x.skill, x]));
     if (!att.generated_at || !att.tenant) FAIL("persona-attestation.json has no generated_at/tenant provenance");
-    for (const dir of skillDirs) {
+    for (const dir of personaSkillDirs) {
       checks++;
       const rec = bySkill.get(dir);
       if (!rec) {
@@ -363,7 +369,7 @@ if (!skillDirs.length) {
     }
     // A persona attested but no longer shipped is drift in the other direction.
     for (const rec of att.personas ?? [])
-      if (!skillDirs.includes(rec.skill))
+      if (!personaSkillDirs.includes(rec.skill))
         WARN(`persona-attestation.json lists '${rec.skill}' but the pack ships no such skill`);
   }
 }

@@ -41,6 +41,14 @@
       "description": "Eight published gold agents, native Codex profiles, A2A templates and a safe migration installer.",
       "version": "1.0.0",
       "displayName": "o-MATIC Gold Agents"
+    },
+    {
+      "name": "omatic-factory-operations",
+      "source": "./omatic-factory-operations",
+      "category": "productivity",
+      "description": "A shared skill for governed roster changes and startup, memory, and deployment-health repair.",
+      "version": "1.0.0",
+      "displayName": "o-MATIC Factory Operations"
     }
   ]
 }

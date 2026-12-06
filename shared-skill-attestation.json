@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "skills": [
+    {
+      "pack": "omatic-factory-operations",
+      "skill": "factory-operations",
+      "path": "skills/factory-operations",
+      "version": "1.0.0",
+      "review_status": "draft",
+      "files": {
+        "SKILL.md": "f7b8cbd854af0fa95ba16b775def4dd535cffddc867186e38f083e5d4c2aa371",
+        "reference/roster.md": "bba08e2fa34fa3c0e83504c8f6ecb9fd18cad4fc7f7236d6b69ac3072ac39b44",
+        "reference/startup.md": "fa108128aa9d6a00e50134cab3d29b7e0f0ad3ba1cd4f97d0aad8a42c30ef614"
+      }
+    }
+  ]
+}

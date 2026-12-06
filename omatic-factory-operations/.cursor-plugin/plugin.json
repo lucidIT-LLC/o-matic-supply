@@ -1,0 +1,11 @@
+{
+  "name": "omatic-factory-operations",
+  "version": "1.0.0",
+  "description": "A shared skill for governed roster changes and startup, memory, and deployment-health repair.",
+  "author": {
+    "name": "LucidIT, LLC"
+  },
+  "license": "BUSL-1.1",
+  "skills": "./skills/",
+  "displayName": "o-MATIC Factory Operations"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "type": "role-neutral-shared-skills",
+  "skills": [
+    {
+      "name": "factory-operations",
+      "path": "skills/factory-operations",
+      "version": "1.0.0"
+    }
+  ]
+}

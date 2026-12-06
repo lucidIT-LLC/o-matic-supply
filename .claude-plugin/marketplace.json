@@ -109,6 +109,18 @@
         "compatibilityTier": "Native Codex workstation profiles installed through the bundled installer; complete gold source for other hosts. Other native-host bindings require their own verification.",
         "shipsMcpServer": false
       }
+    },
+    {
+      "name": "omatic-factory-operations",
+      "source": "./omatic-factory-operations",
+      "category": "Productivity",
+      "description": "A shared skill for governed roster changes and startup, memory, and deployment-health repair.",
+      "version": "1.0.0",
+      "displayName": "o-MATIC Factory Operations",
+      "metadata": {
+        "compatibilityTier": "Skill-only pack; factory actions require the host’s existing authorized o-MATIC Server connection.",
+        "shipsMcpServer": false
+      }
     }
   ]
 }

@@ -56,6 +56,18 @@
       "interface": {
         "displayName": "o-MATIC Server for Codex"
       }
+    },
+    {
+      "name": "omatic-factory-operations",
+      "source": {
+        "source": "local",
+        "path": "./omatic-factory-operations"
+      },
+      "category": "Productivity",
+      "description": "A shared skill for governed roster changes and startup, memory, and deployment-health repair.",
+      "interface": {
+        "displayName": "o-MATIC Factory Operations"
+      }
     }
   ]
 }

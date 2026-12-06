@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Verify shared skill attestation checks
+        run: node --test scripts/check-shared-skill-attestation.test.mjs
       - name: Verify pack integrity
         run: node scripts/verify-pack.mjs .
 
