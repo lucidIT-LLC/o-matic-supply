@@ -219,7 +219,11 @@ for (const d of readdirSync(root)) {
     const cursorMcp = join(pd, "mcp.json");
     const pj  = join(pd, ".claude-plugin", "plugin.json");
     if (existsSync(mcp)) scanManifest(mcp, `${d}/.mcp.json`, j => j.mcpServers ?? j.servers ?? j, {
-      builtins: CLAUDE_BUILTINS, substFields: SUBST_FIELDS,
+      // WordPress uses this compatibility file for Codex, not Claude or Cursor.
+      // Codex local stdio declares PLUGIN_ROOT:
+      // https://developers.openai.com/plugins/deploy/desktop-only
+      builtins: d === "wordpress" ? new Set([...CLAUDE_BUILTINS, "PLUGIN_ROOT"]) : CLAUDE_BUILTINS,
+      substFields: SUBST_FIELDS,
     });
     if (existsSync(pj))  scanManifest(pj,  `${d}/.claude-plugin/plugin.json`, j => j.mcpServers, {
       builtins: CLAUDE_BUILTINS, substFields: SUBST_FIELDS,

@@ -1,8 +1,7 @@
 # Cowork MCP Adapter
 
-Use the same MCP server entry points with explicit environment variables or profile config:
-
-- WordPress: `server/index.mjs`
-- Elementor: `server/elementor.mjs`
-
-The host must provide project credentials or point the connector to a project-local profile file. Skills can be loaded separately as system/developer instructions.
+Use the single combined [MCPB manifest](../../config/examples/cowork-mcpb-manifest.json).
+Package the supplied launcher, advisory script, `package.json`, and
+`dist/factory.mjs` together. There is no separate Elementor server or dependency
+installation. The host supplies the project path and any profile secret
+references.

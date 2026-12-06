@@ -9,15 +9,9 @@
 # which is indistinguishable from a connector that is merely unconfigured
 # (KB-0418 defect A, KB-0417).
 #
-# Usage from a manifest:
-#   Claude (.mcp.json):
-#     "command": "/bin/sh"
-#     "args": ["${CLAUDE_PLUGIN_ROOT}/bin/omatic-wp-launch.sh", "dist/index.mjs", "wordpress"]
-#   Cursor (mcp.json) — Cursor expands CURSOR_PLUGIN_ROOT / CLAUDE_PLUGIN_ROOT,
-#   NOT Agent Plugins ${PLUGIN_ROOT} (literal cwd -> spawn ENOENT):
-#     "command": "${CURSOR_PLUGIN_ROOT}/bin/omatic-wp-launch.sh"
-#     "args": ["dist/index.mjs", "wordpress"]
-#     "cwd": "${CURSOR_PLUGIN_ROOT}"
+# Use the manifest's host-native plugin root to resolve this script. Server
+# dependencies are already in dist/factory.mjs; the launcher's working
+# directory can remain the host's project rather than the plugin directory.
 #
 # $1 = server entry, relative to the plugin root
 # $2 = connector label, used only in the advisory message
@@ -29,12 +23,27 @@ MIN_MAJOR=18
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
 PLUGIN_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd) || exit 1
 
-ENTRY_REL=${1:-server/index.mjs}
-CONNECTOR=${2:-wordpress}
+ENTRY_REL=${1:-dist/factory.mjs}
+CONNECTOR=${2:-factory}
 shift 2 2>/dev/null || true
 
 SERVER_ENTRY="$PLUGIN_ROOT/$ENTRY_REL"
 DEGRADED="$SCRIPT_DIR/omatic-wp-degraded-server.sh"
+
+# Do not advertise a server from an incomplete plugin copy. This check comes
+# before interpreter selection so an advisory fallback cannot hide a missing
+# package payload. Do not consult a sibling checkout or download dependencies.
+case "$ENTRY_REL" in
+    dist/factory.mjs|dist/index.mjs|dist/elementor.mjs) ;;
+    *)
+        printf '[o-MATIC website connector] Unsupported bundled server entry. Reinstall wordpress@o-matic-supply.\n' >&2
+        exit 78
+        ;;
+esac
+if [ ! -f "$SERVER_ENTRY" ] || [ ! -r "$SERVER_ENTRY" ] || [ ! -s "$SERVER_ENTRY" ]; then
+    printf '[o-MATIC website connector] Installed server bundle is missing. Reinstall wordpress@o-matic-supply.\n' >&2
+    exit 78
+fi
 
 found_but_old=""
 
