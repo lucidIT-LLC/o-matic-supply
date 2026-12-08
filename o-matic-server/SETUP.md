@@ -45,8 +45,8 @@ empty result, a refusal, or degraded retrieval explicitly. Keep startup proofs
 in the connector and carry the same conversation key throughout the chat.
 
 For Standard Copilot Studio, configure an explicit topic or workflow action
-before answer generation. For IDEs and other MCP hosts, add the provider skill
-to the required factory routing instructions. A connector installation supplies
+before answer generation. For IDEs and other MCP hosts, put the routing procedure above in the host's
+required factory instructions. A connector installation supplies
 tools. The host controls when it calls them. Keep the agent's own approved home
 identity and use an existing scoped OAuth route.
 

@@ -73,7 +73,7 @@
       "name": "o-matic-server",
       "displayName": "o-MATIC Server",
       "source": "./o-matic-server",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Connect to an o-MATIC Server using OAuth/SSO; cloud is the default, with on-premises endpoint setup.",
       "author": {
         "name": "LucidIT, LLC",
