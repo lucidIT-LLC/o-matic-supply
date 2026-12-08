@@ -29,11 +29,32 @@ HTTPS, expose Streamable HTTP at its MCP URL, and provide working OAuth
 discovery and SSO. SaaS-hosted connectors cannot reach an isolated LAN unless
 the host provides an approved network path.
 
-## Startup
+## Governed factory questions and memory
 
-Call Server `startup` before factory work. The Supply plugin is the connector;
-it does not bundle an agent persona or startup skill. Use the o-MATIC Gold
-Probot profile in Codex, or add the short startup sequence to the host's
-required instructions. After a sign-in or permission change, refresh or
-rediscover MCP tools. Installation alone does not invoke startup on every new
-chat.
+After sign-in, rediscover MCP tools. On a Server that advertises
+`factory_context`, route ordinary factory questions through that action before
+the host composes an answer. Pass the host's stable per-chat conversation key.
+For an authenticated home lead, the Server opens or reuses the resident kernel
+and searches the factory corpus in one call. The response distinguishes measured
+retrieval from resident memory. Cite the returned source IDs and use
+`factory_fetch` to expand a source under the same current factory grant.
+
+On an older Server, use `startup`, `search`, and `kernel_session_get` as
+advertised and authorized. A factory request needs live evidence. Surface an
+empty result, a refusal, or degraded retrieval explicitly. Keep startup proofs
+in the connector and carry the same conversation key throughout the chat.
+
+For Standard Copilot Studio, configure an explicit topic or workflow action
+before answer generation. For IDEs and other MCP hosts, add the provider skill
+to the required factory routing instructions. A connector installation supplies
+tools. The host controls when it calls them. Keep the agent's own approved home
+identity and use an existing scoped OAuth route.
+
+Memory writes use the existing Server routes. The lead updates a changed
+resident plan with `kernel_plan_update` in the same keyed conversation. Use
+the governed checkpoint or record workflow for durable memory. Fetch and
+retrieval never authorize or perform either write.
+
+The connector uses the approved Backbone mark (Foundry decision #848). The
+bundled SVG and PNG come from the Copilot package's canonical
+[`omatic-server/icons` sources](https://github.com/lucidIT-LLC/o-matic-supply/tree/80321c3748e51a50c8f4ade6fec70c58375c9905/omatic-server/icons).

@@ -1,6 +1,6 @@
 {
   "name": "o-matic-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect an agent to the o-MATIC Server's remote MCP tools through OAuth/SSO.",
   "author": "o-MATIC AI Research Lab",
   "homepage": "https://o-matic.ai",
