@@ -30,7 +30,7 @@
       "name": "o-matic-server",
       "source": "./o-matic-server",
       "description": "Connect to the o-MATIC Server using OAuth/SSO.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "displayName": "o-MATIC Server",
       "category": "productivity"
     },

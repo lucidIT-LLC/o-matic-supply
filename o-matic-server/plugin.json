@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "o-matic-server",
-  "version": "0.1.0",
-  "description": "Connect an agent host to the o-MATIC Server over OAuth-protected Streamable HTTP MCP.",
+  "version": "0.2.0",
+  "description": "Connect to o-MATIC Server over OAuth-protected MCP for governed retrieval and conversation memory.",
   "author": {"name": "o-MATIC AI Research Lab", "url": "https://o-matic.ai"},
   "homepage": "https://o-matic.ai",
   "repository": "https://github.com/lucidIT-LLC/o-matic-supply",
@@ -20,8 +20,10 @@
         "websiteURL": "https://o-matic.ai",
         "privacyPolicyURL": "https://o-matic.ai/privacy-policy/",
         "termsOfServiceURL": "https://o-matic.ai/terms-of-service/",
-        "defaultPrompt": ["Start the factory and show me the startup card.", "Reconnect to the o-MATIC Server and refresh its tools."],
-        "brandColor": "#00B5AD"
+        "defaultPrompt": ["What does our current factory policy say about conversation memory?", "Find the current decision and cite the factory source."],
+        "brandColor": "#00B5AD",
+        "composerIcon": "./assets/backbone.png",
+        "logo": "./assets/backbone.png"
       }
     }
   }
