@@ -102,7 +102,8 @@ STEP 2 — Read grant state off the wire
 |    kernel                         (resident kernel state, continuity, plan)
 |    card.*                         (the startup card: tenant_id, factory_id,
 |                                    factory_name, state, state_reason, ...)
-|    Nothing else. The platform_profile / factory_file / legacy_connection_fields
+|    Startup may also return compact provenance, discovery and scoped proof fields.
+|    The platform_profile / factory_file / legacy_connection_fields
 |    fields were the retired omatic-server-connection plugin's packet (decision
 |    #362); no server returns them and a session that waits for them is
 |    reading a ghost.
@@ -161,11 +162,19 @@ STEP 3 — Startup card (returned by the STEP 2 startup call)
 |    connection_name and drain scope emit CLIENT_SUPPLIED or an *_inferred value.
 |    Fill those from STEP 1/STEP 2 — never let the card's honesty read as a gap.
 |
-|    The startup packet (not the card view) also carries `capabilities`,
-|    `code_integrity` (running_code state: CURRENT, STALE_PROCESS, MODIFIED,
-|    EXTRA_FILES or UNVERIFIED) and `front_door`; the printed card shows them as
-|    rows. Report a running_code state other than CURRENT as a state, not as
-|    noise. Add-on module state is not in the packet: call `module_status`.
+|    The startup packet (not the card view) also carries capabilities,
+|    code_integrity, session_tool_surface and (when issued) startup_proof.
+|    Report manifest_integrity and github_verification separately: CURRENT
+|    requires a local match and fresh explicit canonical commit confirmation.
+|    A local-only match, missing evidence, skipped or expired confirmation
+|    is not canonical provenance, nor is a lookup signed-release approval.
+|    Discovery CURRENT requires the explicit exact-session list fact or
+|    authenticated_client evidence on stateless transport with the principal
+|    list fact. Missing evidence and known-read success do not establish it.
+|    Readiness, proof scope and grants are separate. Preserve legitimate
+|    DEGRADED read-only and stateless reads with the exact connection,
+|    conversation key and proof; no proof disclosure, automatic retry, or
+|    mutation from diagnostic evidence. Add-on state: call module_status.
 |
 |- SECOND QUERY, ALWAYS: SELECT * FROM v_startup_connectors
 |    ONE row. Connector readiness rolled up: total / ok / untested /
