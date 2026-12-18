@@ -38,13 +38,11 @@ both produced fluent bullet summaries carrying most of the right values and
 neither produced the card. Both were recorded as acceptance FAILURES. A correct
 summary is still a failure here, because the artifact under test is the shape.
 
-**The shape is defined by code, not by this paragraph.**
-`scripts/format-startup-card.mjs` is the single source of the render, and
-`scripts/smoke-startup-card.mjs` asserts it — assertions run by the pack check,
-including one that REJECTS a bullet summary of the exact form that failed the
-first three acceptance attempts. If the block below and that function ever
-disagree, **the function is right.** Prose lost this argument three times; it is
-not being asked to win it a fourth.
+**Prefer the Server's returned presentation.** The historical formatter and
+smoke test from the retired Agency package are not shipped by this Supply
+package. The block below is a historical example only, not current provenance
+evidence. Use the returned presentation and explicit machine fields; when the
+Server does not send a row, report it unmeasured rather than inventing it.
 
 ```text
 ╭─ 🏠 O-Matic · an o-MATIC factory
@@ -62,7 +60,7 @@ not being asked to win it a fourth.
 ╰─ Measured 2026-09-06 23:01:38.684427-04:00
 ```
 
-**This block is the function's actual output, pasted.** It previously showed a
+**This block is historical formatter output, pasted.** It previously showed a
 different shape entirely — a `🤖` header with Pin/Identity/Session rows that
 `format-startup-card.mjs` has never emitted. The rule above says the function
 wins when they disagree, and they disagreed completely, so every reader who
@@ -90,7 +88,9 @@ patch version. The server package is separately identified as running code.
 | Corpus | embedded/total **summed across every tier in `card.corpus`** · `corpus_stale_total` · `corpus_unembedded_total` |
 | Roster | `roster_ready` · `governance.active_rules` · `governance.active_sops` |
 | Work | `open_p1_count` · `open_task_total` |
-| Running code | `presentation.startup_card.running_code` value · condition label (from `code_integrity`: CURRENT, STALE_PROCESS, MODIFIED, EXTRA_FILES or UNVERIFIED). Omitted when the server sends no `presentation` block |
+| Running code | Returned `presentation.startup_card.running_code` and `code_integrity.state`; a legacy CURRENT label without explicit fresh confirmation is UNVERIFIED for provenance |
+| Local manifest | `code_integrity.manifest_integrity` or unmeasured |
+| Canonical commit | `code_integrity.github_verification` state and reason; CONFIRMED requires a full running commit, matching manifest, CURRENT, and fresh checked/expiry timestamps. Missing evidence is NOT_RUN; expired or inconsistent confirmation is UNVERIFIED. This is not signed-release evidence |
 | Capabilities | `presentation.startup_card.capabilities` value · condition label (web_publish, ocr, vision, proposal_vault, each with its state). Omitted likewise |
 | Front door | `presentation.startup_card.front_door` value · condition label. Omitted likewise |
 | Signal | `unmeasured[]`, or `all reported` when empty |
@@ -108,15 +108,17 @@ before comparing, never test the raw field.
 **Add-on module state is not on the card.** The Capabilities row lists the server's
 built-in capabilities; whether an add-on module is installed
 and running comes from the `module_status` tool. A host with no module is a normal state.
-The three added rows are the server's own words (`value · condition label`); never
-recompute them. A `running_code` state other than CURRENT is reported in the prose
-beneath the card, not hidden.
+Show the returned presentation, but do not promote an old CURRENT label to
+canonical confirmation on its own. Report local integrity, canonical commit,
+and tool discovery independently of factory readiness. For discovery, require
+CURRENT plus the exact session-list fact, or explicit authenticated-client
+evidence on stateless transport with the principal-list fact. Known read
+success does not establish discovery. Missing or skipped provenance is not an
+authorization denial, and a GitHub credential is not required for ordinary
+stateless reads. Report non-CURRENT integrity in the prose beneath the card.
 
 `pin_state`, `identity_*` and `last_session_*` are on the card but are **not
-card rows** — report them in the prose beneath it. The table above lists exactly
-what the function emits and nothing it does not; a table promising rows the
-renderer never prints is the same doc-versus-code disagreement this section
-exists to settle.
+card rows** — report them in the prose beneath it. The table above specifies the returned evidence to display; do not claim an absent field was measured.
 
 Anything the card returns as `CLIENT_SUPPLIED` is filled from STEP 1/STEP 2, or
 printed as `CLIENT_SUPPLIED` if this host genuinely cannot supply it. Never blank,

@@ -37,3 +37,23 @@ Probot profile in Codex, or add the short startup sequence to the host's
 required instructions. After a sign-in or permission change, refresh or
 rediscover MCP tools. Installation alone does not invoke startup on every new
 chat.
+
+
+### Interpret startup evidence independently
+
+- Use the returned factory readiness and scoped startup proof for the exact
+  authenticated connection and conversation. READY and DEGRADED read-only
+  operation do not require a transport session ID or GitHub credential.
+  BLOCKED does not authorize factory work. The Server remains the authority.
+- A local manifest match (`code_integrity.manifest_integrity: match`) is not
+  canonical provenance. Report `CURRENT` only with explicit
+  `github_verification.state: CONFIRMED`, a full running commit, and fresh
+  checked/expiry timestamps; a skipped, expired, missing or failed observation
+  is not confirmation. This does not establish a signed release or approval.
+- Report tool discovery separately: `session_tool_surface.state: CURRENT` requires
+  the exact session-list fact or the explicit authenticated-client/stateless
+  list fact. A successful known read is not proof of complete discovery.
+  An older response without adequate evidence is unverified; do not invent it.
+- Never display the startup proof, require a GitHub token for ordinary reads,
+  or treat diagnostic evidence as a grant. Refresh discovery when needed; never
+  repeatedly retry tools or invoke an unavailable capability.

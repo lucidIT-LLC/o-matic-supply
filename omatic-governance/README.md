@@ -11,3 +11,18 @@ The preview describes the behavior of the candidate hook. Live factory acceptanc
 After a successful startup, Codex asks the agent to recall relevant factory memory. With a Server that advertises checkpoint support, Codex asks once per factory turn for a short handoff when the work produced a durable result, correction, or open commitment. The Server returns the canonical memory ID and reports whether the existing semantic index has embedded it. An older Server continues to support recall and does not activate automatic write-back.
 
 The adapter displays the sender role from a Server-returned, scope-checked delegation. A generic forwarded prompt does not establish the sender's role or individual identity.
+
+
+## Startup evidence and read-only compatibility
+
+The checkpoint hook reports local manifest integrity, fresh canonical commit
+confirmation and tool discovery separately. It accepts both exact MCP-session
+and explicit authenticated-client/stateless discovery evidence; a legacy
+CURRENT label alone is insufficient for canonical confirmation.
+
+A scoped READY or DEGRADED response can prompt read-only recall, but only READY
+with a compatible writable scope and explicitly advertised session-checkpoint
+capability can schedule the existing end-of-turn checkpoint prompt. Older
+Servers without an explicit scope retain their READY capability-based behavior.
+The Server validates each proof and grant; the hook does not persist the proof,
+grant rights, attest a signed release, or require a GitHub credential to read.
